@@ -79,3 +79,8 @@ Arquivos adicionados ao repositório:
 - `docs/PLAYER_CAMERA_IMPLEMENTATION.md`: escopo, integração planejada e limitações atuais.
 
 **Limitações explícitas:** os componentes ainda não foram compilados contra uma instalação O3DE; a movimentação ainda altera o transform diretamente e não resolve colisões/gravidade via PhysX; wrappers de Editor, input touch, prefab, personagem animado e câmera com colisão ainda não existem. Não há APK nem teste em dispositivo.
+
+
+### Auditoria automatizada adicionada
+
+Foi adicionado `.github/workflows/o3de-structure-check.yml` com o script `scripts/validate_o3de_project.py`. Essa verificação cobre os manifestos JSON e a presença dos arquivos-base do Gem. Ela não substitui a configuração CMake nem a compilação O3DE. Até esta revisão, não foi obtido um registro de execução do workflow; portanto, a auditoria automatizada também permanece sem validação observada.
