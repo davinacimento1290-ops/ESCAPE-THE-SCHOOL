@@ -45,7 +45,7 @@ namespace SchoolGameplay
 
     void ThirdPersonCameraComponent::OnLookInput(const AZ::Vector2& delta)
     {
-        m_yawRadians += delta.GetX() * m_sensitivity * AZ::DegToRad;
+        m_yawRadians += delta.GetX() * m_sensitivity * AZ::DegToRad(1.0f);
         m_pitchRadians = std::clamp(
             m_pitchRadians - delta.GetY() * m_sensitivity * AZ::DegToRad,
             AZ::DegToRad(-25.0f),
