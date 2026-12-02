@@ -3,6 +3,7 @@
 #include <AzCore/Serialization/SerializeContext.h>
 #include <AzCore/Component/TransformBus.h>
 #include <AzCore/Math/Quaternion.h>
+#include <AzCore/Math/MathUtils.h>
 
 #include <algorithm>
 #include <cmath>
@@ -44,9 +45,9 @@ namespace SchoolGameplay
 
     void ThirdPersonCameraComponent::OnLookInput(const AZ::Vector2& delta)
     {
-        m_yawRadians += delta.GetX() * m_sensitivity * AZ::Constants::DegToRad;
+        m_yawRadians += delta.GetX() * m_sensitivity * AZ::DegToRad;
         m_pitchRadians = std::clamp(
-            m_pitchRadians - delta.GetY() * m_sensitivity * AZ::Constants::DegToRad,
+            m_pitchRadians - delta.GetY() * m_sensitivity * AZ::DegToRad,
             AZ::DegToRad(-25.0f),
             AZ::DegToRad(55.0f));
     }
