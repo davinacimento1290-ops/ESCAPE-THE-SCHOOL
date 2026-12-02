@@ -11,8 +11,8 @@
 namespace SchoolGameplay
 {
     //! Camera-relative third-person locomotion controller.
-    //! Collision/grounding is intentionally delegated to the configured PhysX character
-    //! controller in the level; this component owns input interpretation and locomotion intent.
+    //! Current scope: input interpretation and transform-based locomotion only.
+    //! PhysX collision resolution, grounding, slopes and gravity are not implemented yet.
     class PlayerMovementComponent final
         : public AZ::Component
         , private AZ::TickBus::Handler
