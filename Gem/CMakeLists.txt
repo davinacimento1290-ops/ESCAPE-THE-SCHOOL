@@ -94,5 +94,5 @@ o3de_find_ancestor_project_root(project_path project_name "${CMAKE_CURRENT_SOURC
 # If the project name could not be queried from a project.json file, then fallback
 # to using the name of the project provided when the project template was instantiated
 if (NOT project_name)
-    set(project_name SchoolGameplay)
+    set(project_name ESCAPE_THE_SCHOOL)
 endif()
