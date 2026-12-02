@@ -31,7 +31,7 @@ Jogo 3D de terror e sobrevivência para Android, em terceira pessoa, com apresen
 
 | Fase | Entrega | Estado |
 |---|---|---|
-| 0 | Validar O3DE, Android, backend gráfico e build em nuvem gratuita | Pendente |
+| 0 | Validar O3DE, Android, backend gráfico e build em nuvem gratuita | Em andamento — documentação gráfica verificada; CI ainda não validada |
 | 1 | Projeto O3DE real, configuração e compilação mínima Android | Pendente |
 | 2 | Personagem 3D, câmera e controles | Pendente |
 | 3 | Primeiro ambiente escolar 3D e pipeline de assets | Pendente |
@@ -41,10 +41,21 @@ Jogo 3D de terror e sobrevivência para Android, em terceira pessoa, com apresen
 | 7 | Otimização e testes em dispositivos | Pendente |
 | 8 | Build candidata e validação final | Pendente |
 
+## Viabilidade técnica já verificada
+A documentação oficial atual do O3DE informa:
+- O backend Vulkan do Atom RHI suporta Android; a documentação do RHI indica Android como plataforma Vulkan.
+- O pipeline pré-configurado de baixo custo é o pipeline padrão para Android e iOS. Portanto, o objetivo é qualidade visual alta dentro do orçamento mobile, não presumir que todos os efeitos do pipeline desktop estarão disponíveis.
+- O empacotamento Android usa Gradle, CMake e código Java/C++; também exige SDK/NDK, Ninja e processamento de assets pelo Asset Processor antes de gerar o projeto Android.
+
+Fontes oficiais:
+- https://docs.o3de.org/docs/atom-guide/dev-guide/rhi/
+- https://docs.o3de.org/docs/atom-guide/dev-guide/render-pipelines/
+- https://docs.o3de.org/docs/user-guide/platforms/android/
+
 ## Restrições e critérios
 - Motor escolhido inicialmente: O3DE. Não trocar por Godot, Unity ou Unreal sem autorização.
 - Android é o alvo principal.
-- Vulkan é uma meta sujeita à confirmação técnica do caminho Android da versão selecionada; não declarar Vulkan-only sem evidência.
+- Vulkan é o backend gráfico pretendido para Android; ainda falta validar a versão escolhida do motor e uma build executável.
 - Não usar OpenGL como fallback sem autorização explícita.
 - Não usar WebView, HTML ou canvas para simular o jogo 3D.
 - Antes de adicionar arquivos de engine, confirmar convenções e versões oficiais do O3DE.
@@ -53,4 +64,4 @@ Jogo 3D de terror e sobrevivência para Android, em terceira pessoa, com apresen
 - Priorizar ferramentas e runners gratuitos; medir os limites reais antes de prometer build completa.
 
 ## Registro de execução
-Nenhuma build Android ou execução em dispositivo foi confirmada ainda. A criação deste plano não significa que os sistemas do jogo já estejam implementados.
+Documentação de O3DE Android/Vulkan e do pipeline mobile foi consultada. Nenhuma build Android, execução em dispositivo ou sistema jogável foi confirmada ainda. A documentação e os arquivos de planejamento não significam que os sistemas do jogo já estejam implementados.
