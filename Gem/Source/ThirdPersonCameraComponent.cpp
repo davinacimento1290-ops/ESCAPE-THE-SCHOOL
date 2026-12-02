@@ -47,7 +47,7 @@ namespace SchoolGameplay
     {
         m_yawRadians += delta.GetX() * m_sensitivity * AZ::DegToRad(1.0f);
         m_pitchRadians = std::clamp(
-            m_pitchRadians - delta.GetY() * m_sensitivity * AZ::DegToRad,
+            m_pitchRadians - delta.GetY() * m_sensitivity * AZ::DegToRad(1.0f),
             AZ::DegToRad(-25.0f),
             AZ::DegToRad(55.0f));
     }
