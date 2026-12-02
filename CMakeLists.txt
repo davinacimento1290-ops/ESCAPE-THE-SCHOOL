@@ -9,7 +9,7 @@
 # {END_LICENSE}
 
 if(NOT PROJECT_NAME)
-    cmake_minimum_required(VERSION 3.25)
+    cmake_minimum_required(VERSION 3.30.0)
 
     # Utility function to look for an optional 'engine_finder_cmake_path'setting 
     function(get_engine_finder_cmake_path project_json_file_path path_value)
@@ -40,7 +40,7 @@ if(NOT PROJECT_NAME)
     find_package(o3de REQUIRED)
     project(ESCAPE_THE_SCHOOL
         LANGUAGES C CXX
-        VERSION 1.0.0.0
+        VERSION 0.1.0.0
     )
     o3de_initialize()
 endif()
