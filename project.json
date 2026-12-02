@@ -1,0 +1,29 @@
+{
+    "project_name": "ESCAPE_THE_SCHOOL",
+    "version": "0.1.0",
+    "project_id": "{a8f6e2b1-3d4c-4f7a-9b2e-6c1d8f0a5e73}",
+    "origin": "https://github.com/davinacimento1290-ops/ESCAPE-THE-SCHOOL",
+    "license": "Proprietary",
+    "display_name": "ESCAPE THE SCHOOL",
+    "summary": "Jogo 3D original de terror e sobrevivência escolar para Android.",
+    "canonical_tags": [
+        "Project"
+    ],
+    "user_tags": [
+        "ESCAPE THE SCHOOL",
+        "Android",
+        "3D"
+    ],
+    "engine": "o3de",
+    "external_subdirectories": [
+        "Gem"
+    ],
+    "gem_names": [
+        "SchoolGameplay",
+        "Atom",
+        "PhysX5",
+        "EMotionFX",
+        "CameraFramework",
+        "StartingPointInput"
+    ]
+}
