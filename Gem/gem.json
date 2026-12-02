@@ -1,0 +1,25 @@
+{
+    "gem_name": "SchoolGameplay",
+    "version": "0.1.0",
+    "display_name": "School Gameplay",
+    "license": "Proprietary",
+    "origin": "ESCAPE THE SCHOOL",
+    "origin_url": "https://github.com/davinacimento1290-ops/ESCAPE-THE-SCHOOL",
+    "type": "Code",
+    "summary": "Componentes C++ de controle do personagem e câmera em terceira pessoa.",
+    "canonical_tags": [
+        "Gem",
+        "Gameplay"
+    ],
+    "user_tags": [
+        "SchoolGameplay",
+        "Character",
+        "Camera"
+    ],
+    "platforms": [
+        "Android",
+        "Linux",
+        "Windows"
+    ],
+    "dependencies": []
+}
