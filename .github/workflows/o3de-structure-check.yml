@@ -22,7 +22,9 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
         with:
-          ref: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.sha || 'refs/heads/main' }}
+          # Fetch the PR ref by its Git ref name; do not pass the 64-char SHA
+          # as a branch name (actions/checkout otherwise fetches refs/heads/<sha>).
+          ref: ${{ github.event_name == 'pull_request' && format('refs/pull/{0}/head', github.event.pull_request.number) || 'refs/heads/main' }}
           fetch-depth: 1
       - name: Verify repository object format
         shell: bash
