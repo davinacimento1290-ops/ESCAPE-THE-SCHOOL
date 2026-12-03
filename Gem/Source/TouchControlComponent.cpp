@@ -64,7 +64,7 @@ namespace SchoolGameplay
             AzFramework::InputDeviceTouch::Touch::Index9
         };
 
-        for (AZ::s32 index = 0; index < AZ::s32(AZ_ARRAY_SIZE(touchIds)); ++index)
+        for (AZ::s32 index = 0; index < 10; ++index)
         {
             if (channelId == touchIds[index])
             {
