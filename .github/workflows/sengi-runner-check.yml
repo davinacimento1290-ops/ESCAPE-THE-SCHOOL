@@ -42,7 +42,7 @@ jobs:
           nproc
           lscpu | grep -E '^(Architecture|CPU\(s\)|Model name):' || true
           echo "=== MEMORY ==="
-          awk '/MemTotal:/ {printf "RAM: %.1f GiB\\n", $2/1024/1024}' /proc/meminfo
+          awk '/MemTotal:/ {printf "RAM: %.1f GiB\n", $2/1024/1024}' /proc/meminfo
           echo "=== DISK ==="
           df -h /
           echo "=== TOOLS ==="
