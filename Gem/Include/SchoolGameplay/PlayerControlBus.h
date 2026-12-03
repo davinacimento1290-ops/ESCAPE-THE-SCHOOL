@@ -19,6 +19,7 @@ namespace SchoolGameplay
         virtual void OnMoveInput(const AZ::Vector2& value) { AZ_UNUSED(value); }
         virtual void OnLookInput(const AZ::Vector2& delta) { AZ_UNUSED(delta); }
         virtual void OnSprintInput(bool pressed) { AZ_UNUSED(pressed); }
+        virtual void OnStealthMoveInput(bool pressed) { AZ_UNUSED(pressed); }
     };
 
     using PlayerControlBus = AZ::EBus<PlayerControlRequests>;
