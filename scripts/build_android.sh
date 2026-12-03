@@ -60,7 +60,7 @@ mkdir -p "$BUILD_DIR" "$ARTIFACT_DIR"
   --export-script "$EXPORT_SCRIPT" \
   --project-path "$ROOT" \
   --android-build-path "$BUILD_DIR" \
-  --config profile \
+  -cfg profile \
   --asset-mode PAK \
   --build-assets \
   --skip-build-tools
