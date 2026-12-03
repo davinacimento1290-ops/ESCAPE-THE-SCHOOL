@@ -33,7 +33,7 @@ Jogo 3D de terror e sobrevivência para Android, em terceira pessoa, com apresen
 |---|---|---|
 | 0 | Validar O3DE, Android, backend gráfico e build em nuvem gratuita | Em andamento — documentação oficial e template DefaultProject consultados; CI Android ainda não validada |
 | 1 | Projeto O3DE real, configuração e compilação mínima Android | Em andamento — manifesto, CMake e Gem C++ adicionados; configuração/build com engine ainda pendentes |
-| 2 | Personagem 3D, câmera e controles | Em andamento — componentes C++ iniciais de movimentação e câmera adicionados; PhysX, Editor wrappers, input touch e validação pendentes |
+| 2 | Personagem 3D, câmera e controles | Em andamento — movimento relativo à câmera e órbita da câmera implementados como base C++; sprint com stamina e ritmo furtivo adicionados; PhysX, input touch, colisão da câmera e validação pendentes |
 | 3 | Primeiro ambiente escolar 3D e pipeline de assets | Pendente |
 | 4 | Interação, inventário, objetivos e salvamento | Pendente |
 | 5 | IA de ameaça e furtividade | Pendente |
@@ -64,8 +64,7 @@ Fontes oficiais:
 - Priorizar ferramentas e runners gratuitos; medir os limites reais antes de prometer build completa.
 
 ## Registro de execução
-Documentação de O3DE Android/Vulkan e do pipeline mobile foi consultada. Nenhuma build Android, execução em dispositivo ou sistema jogável foi confirmada ainda. A documentação e os arquivos de planejamento não significam que os sistemas do jogo já estejam implementados.
-
+Documentação de O3DE Android/Vulkan e do pipeline mobile foi consultada. Nenhuma build Android, execução em dispositivo ou sistema jogável foi confirmada ainda.
 
 ## Atualização de implementação — 2026-12-02
 
@@ -73,13 +72,12 @@ Arquivos adicionados ao repositório:
 - `project.json` e `CMakeLists.txt`: base de projeto O3DE seguindo o template oficial DefaultProject.
 - `cmake/EngineFinder.cmake`: mecanismo oficial de descoberta/registro de engine.
 - `Gem/`: Gem C++ `SchoolGameplay`, com arquivos CMake e suporte PAL para Android, Linux e Windows.
-- `PlayerControlBus`: contrato de input por entidade para movimento, câmera e corrida.
-- `PlayerMovementComponent`: deslocamento relativo à câmera e orientação na direção do movimento.
+- `PlayerControlBus`: contrato de input por entidade para movimento, câmera, corrida e movimento furtivo.
+- `PlayerMovementComponent`: deslocamento relativo à câmera, orientação na direção do movimento, sprint com consumo/recuperação de stamina e ritmo furtivo configurável.
 - `ThirdPersonCameraComponent`: câmera orbital com suavização e controle de yaw/pitch.
 - `docs/PLAYER_CAMERA_IMPLEMENTATION.md`: escopo, integração planejada e limitações atuais.
 
 **Limitações explícitas:** os componentes ainda não foram compilados contra uma instalação O3DE; a movimentação ainda altera o transform diretamente e não resolve colisões/gravidade via PhysX; wrappers de Editor, input touch, prefab, personagem animado e câmera com colisão ainda não existem. Não há APK nem teste em dispositivo.
-
 
 ### Auditoria automatizada adicionada
 
