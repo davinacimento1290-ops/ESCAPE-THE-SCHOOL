@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import json
 import sys
+import subprocess
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -64,6 +65,9 @@ def main() -> None:
         "Editor/Scripts/CreateCameraCollisionLab.py",
         "Editor/Scripts/CreateSchoolEnvironment.py",
         "Levels/SchoolEnvironment/README.md",
+        "scripts/build_android.sh",
+        ".github/workflows/android-build.yml",
+        "docs/ANDROID_BUILD_PREPARATION.md",
     ]
     for relative in required:
         require_file(relative)
@@ -84,7 +88,14 @@ def main() -> None:
     except (OSError, SyntaxError) as exc:
         fail(f"invalid Python syntax in {editor_script.relative_to(ROOT)}: {exc}")
 
-    print("O3DE metadata, source layout and school generator Python syntax: OK")
+    build_script = ROOT / "scripts/build_android.sh"
+    try:
+        subprocess.run(["bash", "-n", str(build_script)], check=True, capture_output=True, text=True)
+    except (OSError, subprocess.CalledProcessError) as exc:
+        detail = getattr(exc, "stderr", "") or str(exc)
+        fail(f"invalid shell syntax in scripts/build_android.sh: {detail}")
+
+    print("O3DE metadata, source layout, Editor Python and Android build shell syntax: OK")
     print("Note: this audit does not run Editor APIs, configure CMake, compile O3DE, package Android, or test a device.")
 
 
