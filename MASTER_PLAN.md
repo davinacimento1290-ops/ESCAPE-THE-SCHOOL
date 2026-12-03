@@ -33,8 +33,8 @@ Jogo 3D de terror e sobrevivência para Android, em terceira pessoa, com apresen
 |---|---|---|
 | 0 | Validar O3DE, Android, backend gráfico e build em nuvem gratuita | Em andamento — documentação oficial e template DefaultProject consultados; CI Android ainda não validada |
 | 1 | Projeto O3DE real, configuração e compilação mínima Android | Em andamento — manifesto, CMake e Gem C++ adicionados; configuração/build com engine ainda pendentes |
-| 2 | Personagem 3D, câmera e controles | Em andamento — movimento relativo à câmera enviado ao PhysX Character Controller, gravidade e velocidade terminal adicionadas em código; sprint com stamina e ritmo furtivo; integração ainda precisa compilar e ser validada em cena; input touch e colisão da câmera pendentes |
-| 3 | Primeiro ambiente escolar 3D e pipeline de assets | Pendente |
+| 2 | Personagem 3D, câmera e controles | Em andamento — movimento relativo à câmera enviado ao PhysX Character Controller, gravidade, velocidade terminal, sprint e stamina adicionados em código; câmera orbital agora tem sphere cast PhysX para obstrução, retração imediata e recuperação gradual; tudo aguarda compilação e validação em cena; input touch pendente |
+| 3 | Primeiro ambiente escolar 3D e pipeline de assets | Pendente — não iniciar antes da validação da base |
 | 4 | Interação, inventário, objetivos e salvamento | Pendente |
 | 5 | IA de ameaça e furtividade | Pendente |
 | 6 | Menus, áudio, efeitos e polimento visual | Pendente |
@@ -46,11 +46,13 @@ A documentação oficial atual do O3DE informa:
 - O backend Vulkan do Atom RHI suporta Android; a documentação do RHI indica Android como plataforma Vulkan.
 - O pipeline pré-configurado de baixo custo é o pipeline padrão para Android e iOS. Portanto, o objetivo é qualidade visual alta dentro do orçamento mobile, não presumir que todos os efeitos do pipeline desktop estarão disponíveis.
 - O empacotamento Android usa Gradle, CMake e código Java/C++; também exige SDK/NDK, Ninja e processamento de assets pelo Asset Processor antes de gerar o projeto Android.
+- As consultas físicas PhysX do O3DE incluem sphere casts, que varrem um volume ao longo de uma direção e são adequados para detectar obstruções com volume, em vez de usar apenas um raio fino.
 
 Fontes oficiais:
 - https://docs.o3de.org/docs/atom-guide/dev-guide/rhi/
 - https://docs.o3de.org/docs/atom-guide/dev-guide/render-pipelines/
 - https://docs.o3de.org/docs/user-guide/platforms/android/
+- https://docs.o3de.org/docs/user-guide/interactivity/physics/nvidia-physx/scene-queries/
 
 ## Restrições e critérios
 - Motor escolhido inicialmente: O3DE. Não trocar por Godot, Unity ou Unreal sem autorização.
@@ -74,10 +76,10 @@ Arquivos adicionados ao repositório:
 - `Gem/`: Gem C++ `SchoolGameplay`, com arquivos CMake e suporte PAL para Android, Linux e Windows.
 - `PlayerControlBus`: contrato de input por entidade para movimento, câmera, corrida e movimento furtivo.
 - `PlayerMovementComponent`: deslocamento relativo à câmera, orientação na direção do movimento, sprint com consumo/recuperação de stamina e ritmo furtivo configurável.
-- `ThirdPersonCameraComponent`: câmera orbital com suavização e controle de yaw/pitch.
-- `docs/PLAYER_CAMERA_IMPLEMENTATION.md`: escopo, integração planejada e limitações atuais.
+- `ThirdPersonCameraComponent`: câmera orbital suavizada com yaw/pitch e consultas sphere cast PhysX para evitar obstáculos.
+- `docs/PLAYER_CAMERA_IMPLEMENTATION.md`: requisitos de configuração, parâmetros iniciais, comportamento e limitações da câmera e do personagem.
 
-**Limitações explícitas:** a movimentação agora usa o contrato genérico de personagem do PhysX e não faz fallback para teleporte de transform; a integração ainda não foi compilada ou testada numa cena O3DE. A detecção de contato vertical é provisória e precisa ser validada contra chão, teto, rampas, degraus e bordas. Wrappers de Editor, input touch, prefab, personagem animado e câmera com colisão ainda não existem. Não há APK nem teste em dispositivo.
+**Limitações explícitas:** movimentação e colisão da câmera estão implementadas no código-fonte, mas ainda não foram compiladas ou testadas numa cena O3DE. A detecção de contato vertical do personagem é provisória e precisa ser validada contra chão, teto, rampas, degraus e bordas. A câmera consulta a cena física padrão; uma cena personalizada exigirá configuração adicional. Wrappers de Editor, input touch, prefab, personagem animado e cenário ainda não existem. Não há APK nem teste em dispositivo.
 
 ### Auditoria automatizada adicionada
 
