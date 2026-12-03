@@ -12,7 +12,7 @@ permissions:
 
 jobs:
   runner-check:
-    runs-on: sengi-basic-8-ubuntu-2404
+    runs-on: sengi-basic-2-ubuntu-2404
     timeout-minutes: 10
     steps:
       - name: Configure Git SHA-256 before checkout
