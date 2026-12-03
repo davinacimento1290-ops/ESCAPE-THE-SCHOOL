@@ -29,4 +29,4 @@ A movimentação atual altera o transform do personagem; não deve ser considera
 
 ## Validação
 
-O workflow de auditoria de estrutura verifica os manifestos e a presença dos arquivos principais. Ele **não compila a engine nem gera APK**. A build Android será adicionada somente depois de fixar e validar a toolchain completa.
+O workflow de auditoria de estrutura verifica os manifestos e a presença dos arquivos principais. Ele **não compila a engine nem gera APK**. O pipeline Android foi preparado, mas ainda depende de um runner dedicado; não há APK gerado.
