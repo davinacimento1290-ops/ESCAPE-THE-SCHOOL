@@ -33,8 +33,8 @@ Jogo 3D de terror e sobrevivência para Android, em terceira pessoa, com apresen
 |---|---|---|
 | 0 | Validar O3DE, Android, backend gráfico e build em nuvem gratuita | Em andamento — baseline 26.05.0 definido; ambiente de build e CI ainda não validados |
 | 1 | Projeto O3DE real, configuração e compilação mínima Android | Em andamento — manifesto, CMake e Gem C++ adicionados; configuração/build com engine ainda pendentes |
-| 2 | Personagem 3D, câmera e controles | Em andamento — movimentação PhysX, câmera com dois sphere casts e adaptador multi-touch Android adicionados em código; aguardam compilação e testes de cena/dispositivo; interface visual touch ainda pendente |
-| 3 | Primeiro ambiente escolar 3D e pipeline de assets | Pendente — não iniciar antes da validação da base |
+| 2 | Personagem 3D, câmera e controles | Em andamento — movimentação PhysX, câmera com dois sphere casts e adaptador multi-touch Android adicionados em código; aguardam compilação e testes; HUD touch ainda pendente |
+| 3 | Primeiro ambiente escolar 3D e pipeline de assets | Em andamento — gerador do blockout SchoolEnvironment adicionado; ainda não executado no Editor nem validado |
 | 4 | Interação, inventário, objetivos e salvamento | Pendente |
 | 5 | IA de ameaça e furtividade | Pendente |
 | 6 | Menus, áudio, efeitos e polimento visual | Pendente |
@@ -47,7 +47,6 @@ Jogo 3D de terror e sobrevivência para Android, em terceira pessoa, com apresen
 - Backend gráfico pretendido: Vulkan via Atom RHI.
 - A engine precisa estar instalada/registrada para o projeto; não basta ter o repositório do jogo.
 - O pipeline Android requer Android SDK/NDK, JDK, Gradle/Android Gradle Plugin, CMake 3.30+ e Ninja, além do Asset Processor com a plataforma Android habilitada.
-- O3DE Android usa Gradle para o APK, CMake para código nativo e Java para o app Android.
 - O build Android ainda não foi executado.
 
 Fontes oficiais:
@@ -67,7 +66,7 @@ Fontes oficiais:
 - Não criar placeholders vazios nem alegar que sistemas existem sem implementação.
 - Não afirmar build, instalação ou teste sem logs/evidência.
 - Priorizar ferramentas e runners gratuitos; medir limites reais antes de prometer build completa.
-- Nenhum cenário escolar deve começar antes da validação da câmera, movimentação e controles.
+- O blockout escolar foi autorizado antes da validação completa da base; ele não substitui os testes pendentes de câmera, movimento e controles.
 
 ## Registro de execução
 
@@ -77,11 +76,15 @@ Fontes oficiais:
 - `ThirdPersonCameraComponent`: órbita de terceira pessoa, yaw/pitch, sphere cast do foco até a câmera e segundo sphere cast no caminho de movimento para evitar cortar cantos.
 - `TouchControlComponent`: leitura de até dez canais touch O3DE; joystick lógico na metade esquerda, câmera por arrasto na direita e zonas reservadas para corrida/furtividade no canto inferior direito.
 - `Editor/Scripts/CreateCameraCollisionLab.py`: script de Editor para criar sala de teste com colisores PhysX estáticos, paredes, porta, canto em L e moldura de porta.
+- `Editor/Scripts/CreateSchoolEnvironment.py`: script de Editor para criar o blockout arquitetônico escolar com White Box e colisores PhysX.
+- `Levels/SchoolEnvironment/README.md`: especificação do nível e procedimento de geração.
 - `tests/camera_collision/README.md`: instruções de geração e matriz de testes.
 
 ### Limitações explícitas
-- Os arquivos acima foram enviados ao GitHub, mas não foram compilados contra O3DE 26.05.0.
+- O código C++ de gameplay foi enviado ao GitHub, mas não foi compilado contra O3DE 26.05.0.
 - O script da sala de testes não foi executado no Editor; a geração e os nomes de componentes precisam ser confirmados.
+- O script SchoolEnvironment foi adicionado, mas ainda não foi executado. A disponibilidade do WhiteBox Gem, o método de escala e os componentes de colisão precisam ser verificados no Editor.
+- O cenário é blockout: materiais PBR finais, móveis detalhados, iluminação artística, portas animadas e objetos interativos ainda não existem.
 - O adaptador touch ainda não tem HUD visível; joystick e botões gráficos, safe areas e ação de interação estão pendentes.
 - A câmera ainda precisa ser testada em runtime para verificar cantos, portas, lintéis, props dinâmicos e a própria cápsula do jogador.
 - O estado de contato vertical do personagem usa uma heurística ainda não validada.
@@ -89,12 +92,13 @@ Fontes oficiais:
 
 ## Próximos passos obrigatórios
 1. Obter uma distribuição O3DE 26.05.0 compatível com o runner e registrar a engine.
-2. Executar configure/build CMake da Gem e do GameLauncher, corrigindo erros reais de compilação.
-3. Executar o script `CreateCameraCollisionLab.py` no Editor e corrigir problemas de geração.
-4. Rodar a matriz de câmera; corrigir os casos de falha e repetir.
-5. Integrar o adaptador touch com a cena e validar dois dedos simultâneos em Android.
-6. Criar HUD touch visível e só então marcar os controles como completos.
-7. Somente após aprovação das etapas acima, iniciar o cenário escolar.
+2. Confirmar os Gems WhiteBox e PhysX e executar o gerador SchoolEnvironment no Editor.
+3. Corrigir eventuais incompatibilidades do script e validar geometria e colisões.
+4. Executar configure/build CMake da Gem e do GameLauncher, corrigindo erros reais de compilação.
+5. Executar o script CreateCameraCollisionLab.py e rodar a matriz de câmera; corrigir falhas e repetir.
+6. Integrar o adaptador touch com a cena, validar dois dedos simultâneos em Android e criar HUD touch visível.
+7. Só então avançar para assets finais, interações e progressão.
+8. Gerar e testar o APK em dispositivo Android.
 
 ## Auditoria automatizada
 `.github/workflows/o3de-structure-check.yml` valida manifestos e presença de arquivos. Ela não configura CMake, não compila a engine e não gera APK. Uma execução desse workflow não pode ser tratada como aprovação de runtime.
