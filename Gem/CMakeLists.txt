@@ -40,6 +40,7 @@ ly_add_target(
     BUILD_DEPENDENCIES
         PRIVATE
             AZ::AzGameFramework
+            AZ::AzFramework
             Gem::Atom_AtomBridge.Static
 )
 
