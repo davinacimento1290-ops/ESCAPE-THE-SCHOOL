@@ -15,15 +15,27 @@ namespace SchoolGameplay
         if (auto* serializeContext = azrtti_cast<AZ::SerializeContext*>(context))
         {
             serializeContext->Class<PlayerMovementComponent, AZ::Component>()
-                ->Version(1)
+                ->Version(2)
                 ->Field("CameraEntity", &PlayerMovementComponent::m_cameraEntity)
                 ->Field("WalkSpeed", &PlayerMovementComponent::m_walkSpeed)
-                ->Field("SprintSpeed", &PlayerMovementComponent::m_sprintSpeed);
+                ->Field("SprintSpeed", &PlayerMovementComponent::m_sprintSpeed)
+                ->Field("StealthSpeed", &PlayerMovementComponent::m_stealthSpeed)
+                ->Field("MaxStamina", &PlayerMovementComponent::m_maxStamina)
+                ->Field("Stamina", &PlayerMovementComponent::m_stamina)
+                ->Field("SprintDrainPerSecond", &PlayerMovementComponent::m_sprintDrainPerSecond)
+                ->Field("StaminaRecoveryPerSecond", &PlayerMovementComponent::m_staminaRecoveryPerSecond);
         }
     }
 
     void PlayerMovementComponent::Activate()
     {
+        m_maxStamina = AZStd::GetMax(m_maxStamina, 0.1f);
+        m_stamina = AZStd::GetClamp(m_stamina, 0.0f, m_maxStamina);
+        m_walkSpeed = AZStd::GetMax(m_walkSpeed, 0.0f);
+        m_sprintSpeed = AZStd::GetMax(m_sprintSpeed, 0.0f);
+        m_stealthSpeed = AZStd::GetMax(m_stealthSpeed, 0.0f);
+        m_sprintDrainPerSecond = AZStd::GetMax(m_sprintDrainPerSecond, 0.0f);
+        m_staminaRecoveryPerSecond = AZStd::GetMax(m_staminaRecoveryPerSecond, 0.0f);
         PlayerControlBus::Handler::BusConnect(GetEntityId());
         AZ::TickBus::Handler::BusConnect();
     }
@@ -34,6 +46,7 @@ namespace SchoolGameplay
         PlayerControlBus::Handler::BusDisconnect();
         m_moveInput = AZ::Vector2::CreateZero();
         m_sprinting = false;
+        m_stealthMoving = false;
     }
 
     void PlayerMovementComponent::OnMoveInput(const AZ::Vector2& value)
@@ -48,9 +61,33 @@ namespace SchoolGameplay
         m_sprinting = pressed;
     }
 
+    void PlayerMovementComponent::OnStealthMoveInput(bool pressed)
+    {
+        m_stealthMoving = pressed;
+    }
+
     void PlayerMovementComponent::OnTick(float deltaTime, AZ::ScriptTimePoint)
     {
-        if (deltaTime <= 0.0f || m_moveInput.GetLengthSq() < 0.0001f)
+        if (deltaTime <= 0.0f)
+        {
+            return;
+        }
+
+        const bool hasMovementInput = m_moveInput.GetLengthSq() >= 0.0001f;
+        const bool sprintingThisFrame =
+            m_sprinting && !m_stealthMoving && hasMovementInput && m_stamina > 0.0f;
+
+        if (sprintingThisFrame)
+        {
+            m_stamina = AZStd::GetMax(0.0f, m_stamina - m_sprintDrainPerSecond * deltaTime);
+        }
+        else
+        {
+            m_stamina = AZStd::GetMin(
+                m_maxStamina, m_stamina + m_staminaRecoveryPerSecond * deltaTime);
+        }
+
+        if (!hasMovementInput)
         {
             return;
         }
@@ -71,7 +108,6 @@ namespace SchoolGameplay
             right = cameraTransform.GetBasisX();
         }
 
-        // Keep movement on the ground plane; camera pitch must not make the player fly.
         forward.SetZ(0.0f);
         right.SetZ(0.0f);
         forward.NormalizeSafe();
@@ -90,11 +126,19 @@ namespace SchoolGameplay
             direction.NormalizeSafe();
         }
 
-        const float speed = m_sprinting ? m_sprintSpeed : m_walkSpeed;
+        float speed = m_walkSpeed;
+        if (m_stealthMoving)
+        {
+            speed = m_stealthSpeed;
+        }
+        else if (sprintingThisFrame)
+        {
+            speed = m_sprintSpeed;
+        }
+
         const AZ::Vector3 nextPosition =
             playerTransform.GetTranslation() + direction * (speed * deltaTime);
 
-        // Face the direction of travel. O3DE uses +Z as the up axis.
         const float yaw = std::atan2(direction.GetX(), direction.GetY());
         playerTransform.SetTranslation(nextPosition);
         playerTransform.SetRotation(AZ::Quaternion::CreateRotationZ(yaw));
