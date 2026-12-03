@@ -23,6 +23,21 @@ Preparar um runner Linux x86_64 com:
 
 O runner deve receber as labels self-hosted, linux, x64 e o3de-26.05-android.
 
+## Pré-verificação automática do runner
+
+Antes de chamar a exportação, o workflow executa `scripts/check_android_runner.sh`. O script recusa o build se o host não for Linux x86_64, se faltar engine/SDK/NDK, Android Platform, Build Tools, JDK 17+, CMake 3.30+, Gradle 8.1+, Ninja, sdkmanager ou AssetProcessorBatch. Por padrão exige pelo menos 16 GiB de RAM e 40 GiB livres em disco. Esses limites podem ser ajustados com `ANDROID_MIN_RAM_GIB` e `ANDROID_MIN_FREE_GIB` no ambiente do runner, mas reduzi-los pode fazer o build falhar por falta de recursos.
+
+## Como conectar um runner
+
+1. É necessária uma máquina Linux x86_64 própria ou uma VM cloud compatível. A máquina precisa permanecer ligada enquanto o job roda.
+2. No GitHub, abrir **Settings → Actions → Runners → New self-hosted runner** e selecionar Linux x64.
+3. Seguir os comandos apresentados pelo próprio GitHub para baixar e configurar o runner. O token de registro é temporário: não o colocar no repositório, em arquivos versionados ou em logs.
+4. Ao configurar o runner, adicionar a label personalizada `o3de-26.05-android` e confirmar que as labels `self-hosted`, `linux` e `x64` também estão presentes.
+5. Instalar e validar o O3DE e a toolchain Android conforme as seções acima. Depois, criar as quatro Actions Variables indicadas abaixo.
+6. Só então abrir **Actions → O3DE Android build → Run workflow**.
+
+Não registrar um runner pessoal em máquina usada para executar código de pull requests de terceiros. O job executa scripts do repositório com as permissões do runner.
+
 ## Variáveis do repositório
 
 Em Settings → Secrets and variables → Actions → Variables, definir:
@@ -49,9 +64,9 @@ O script chama o fluxo oficial o3de export-project com export_source_android.py,
 
 ## Limites
 
-- O workflow não instala nem baixa a engine automaticamente.
+- O workflow não instala nem baixa a engine automaticamente e não cria nem registra o runner.
 - Não cria um runner, não configura uma máquina cloud e não contorna limites de armazenamento/CPU/RAM do GitHub.
-- O workflow só pode iniciar quando houver um runner compatível conectado. Sem esse runner, não haverá APK.
+- O workflow só pode iniciar quando houver um runner compatível conectado. Sem esse runner, o job ficará aguardando um runner compatível e não haverá APK.
 - Uma compilação bem-sucedida ainda não comprova câmera, controles touch, Vulkan ou gameplay em aparelho real; isso exige teste de instalação e runtime.
 
 ## Referências oficiais
