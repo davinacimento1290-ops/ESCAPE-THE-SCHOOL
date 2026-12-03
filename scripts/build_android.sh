@@ -12,6 +12,14 @@ need() { command -v "$1" >/dev/null 2>&1 || fail "Ferramenta ausente: $1"; }
 [[ -n "$ENGINE" && -d "$ENGINE" ]] || fail "Defina O3DE_ENGINE_PATH para O3DE 26.05.0."
 [[ -f "$ENGINE/engine.json" ]] || fail "Raiz da engine inválida: engine.json ausente."
 [[ -x "$ENGINE/scripts/o3de.sh" ]] || fail "scripts/o3de.sh ausente ou sem permissão."
+# Defensive recovery: ensure the engine-managed Python exists before invoking O3DE CLI.
+if [[ ! -x "$ENGINE/python/python.sh" ]]; then
+  [[ -f "$ENGINE/python/get_python.sh" ]] || fail "Python gerenciado ausente e get_python.sh não encontrado."
+  echo "Configurando Python gerenciado pelo O3DE..."
+  bash "$ENGINE/python/get_python.sh"
+fi
+[[ -x "$ENGINE/python/python.sh" ]] || fail "O bootstrap do Python O3DE terminou sem criar python/python.sh."
+"$ENGINE/python/python.sh" --version
 [[ -n "$SDK" && -d "$SDK" ]] || fail "Defina ANDROID_SDK_ROOT."
 [[ -n "$NDK_VERSION" ]] || fail "Defina ANDROID_NDK_VERSION com a revisão instalada."
 [[ -d "$SDK/ndk/$NDK_VERSION" ]] || fail "NDK $NDK_VERSION não encontrado em $SDK/ndk."

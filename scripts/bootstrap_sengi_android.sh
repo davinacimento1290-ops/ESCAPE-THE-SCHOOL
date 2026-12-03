@@ -21,6 +21,17 @@ sudo apt-get install -y "./$O3DE_DEB"
 ENGINE="$(find /opt/O3DE -type f -name engine.json -printf '%h\n' 2>/dev/null | head -n 1)"
 [[ -n "$ENGINE" && -x "$ENGINE/scripts/o3de.sh" ]] || fail "O3DE 26.05.0 não foi instalado corretamente."
 
+# O pacote O3DE contém o bootstrapper, mas não baixa automaticamente o Python
+# gerenciado pela engine. O CLI o3de.sh depende desse runtime.
+PYTHON_BOOTSTRAP="$ENGINE/python/get_python.sh"
+[[ -f "$PYTHON_BOOTSTRAP" ]] || fail "Bootstrapper Python do O3DE ausente: $PYTHON_BOOTSTRAP"
+echo "=== Instalando o Python gerenciado pelo O3DE ==="
+bash "$PYTHON_BOOTSTRAP"
+O3DE_PYTHON="$ENGINE/python/python.sh"
+[[ -x "$O3DE_PYTHON" ]] || fail "O3DE Python não foi instalado: $O3DE_PYTHON"
+"$O3DE_PYTHON" --version
+echo "O3DE Python pronto: $O3DE_PYTHON"
+
 SDK="$RUNNER_TEMP/android-sdk"
 TOOLS_ZIP="commandlinetools-linux-15859902_latest.zip"
 curl -fL --retry 3 "https://dl.google.com/android/repository/$TOOLS_ZIP" -o "$TOOLS_ZIP"
@@ -48,6 +59,7 @@ JAVA_HOME="$(dirname "$(dirname "$(readlink -f "$(command -v javac)")")")"
 [[ -x "$JAVA_HOME/bin/java" ]] || fail "JAVA_HOME inválido."
 {
   echo "O3DE_ENGINE_PATH=$ENGINE"
+  echo "O3DE_PYTHON=$O3DE_PYTHON"
   echo "ANDROID_SDK_ROOT=$SDK"
   echo "ANDROID_HOME=$SDK"
   echo "ANDROID_NDK_VERSION=27.2.12479018"
@@ -65,6 +77,7 @@ echo "=== Bootstrap verificado ==="
 java -version
 "$WORK/gradle-$GRADLE_VERSION/bin/gradle" --version | grep -m1 '^Gradle '
 "$WORK/cmake-venv/bin/cmake" --version | head -n 1
+"$O3DE_PYTHON" --version
 sdkmanager --list_installed | grep -E 'platforms;android-35|build-tools;35.0.0|ndk;27.2.12479018'
 find "$ENGINE" -type f -name AssetProcessorBatch -print -quit | grep -q . || fail "AssetProcessorBatch ausente no pacote O3DE."
-echo "Bootstrap O3DE + Android concluído."
+echo "Bootstrap O3DE + Python + Android concluído."
