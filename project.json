@@ -22,6 +22,7 @@
         "SchoolGameplay",
         "Atom",
         "PhysX",
+        "WhiteBox",
         "EMotionFX",
         "CameraFramework",
         "StartingPointInput"
