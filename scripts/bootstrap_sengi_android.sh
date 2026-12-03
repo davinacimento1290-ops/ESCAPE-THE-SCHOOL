@@ -73,6 +73,7 @@ JAVA_HOME="$(dirname "$(dirname "$(readlink -f "$(command -v javac)")")")"
   echo "$SDK/platform-tools"
 } >> "$GITHUB_PATH"
 
+echo "GRADLE_HOME=$WORK/gradle-$GRADLE_VERSION" >> "$GITHUB_ENV"
 echo "=== Bootstrap verificado ==="
 java -version
 "$WORK/gradle-$GRADLE_VERSION/bin/gradle" --version | grep -m1 '^Gradle '
