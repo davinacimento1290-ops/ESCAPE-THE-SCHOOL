@@ -2,6 +2,13 @@ name: O3DE Android build
 
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/android-build.yml'
+      - 'scripts/bootstrap_sengi_android.sh'
+      - 'scripts/build_android.sh'
+      - 'scripts/check_android_runner.sh'
 
 permissions:
   contents: read
@@ -12,14 +19,9 @@ concurrency:
 
 jobs:
   android:
-    # Requer runner Linux dedicado com O3DE 26.05.0 e toolchain Android.
-    runs-on: [self-hosted, linux, x64, o3de-26.05-android]
+    runs-on: sengi-basic-8-ubuntu-2404
     timeout-minutes: 360
     env:
-      O3DE_ENGINE_PATH: ${{ vars.O3DE_ENGINE_PATH }}
-      ANDROID_SDK_ROOT: ${{ vars.ANDROID_SDK_ROOT }}
-      ANDROID_NDK_VERSION: ${{ vars.ANDROID_NDK_VERSION }}
-      ANDROID_API_LEVEL: ${{ vars.ANDROID_API_LEVEL || '35' }}
       ANDROID_BUILD_PATH: ${{ github.workspace }}/build/android
       ANDROID_ARTIFACT_DIR: ${{ github.workspace }}/artifacts
 
@@ -41,10 +43,14 @@ jobs:
         run: |
           test "$(git -C "$GITHUB_WORKSPACE" rev-parse --show-object-format)" = "sha256"
 
+      - name: Bootstrap O3DE 26.05.0 and Android toolchain
+        shell: bash
+        run: bash scripts/bootstrap_sengi_android.sh
+
       - name: Audit project metadata
         run: python3 scripts/validate_o3de_project.py
 
-      - name: Verify dedicated Android runner environment
+      - name: Verify Android build environment
         shell: bash
         run: bash scripts/check_android_runner.sh
 
