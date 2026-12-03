@@ -49,4 +49,4 @@ jobs:
           git --version
           python3 --version
           cmake --version | head -n 1 || true
-          echo "Sengi runner check completed. This job does not compile the game.
+          echo "Sengi runner check completed. This job does not compile the game."
