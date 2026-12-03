@@ -21,7 +21,7 @@ namespace SchoolGameplay
         if (auto* serializeContext = azrtti_cast<AZ::SerializeContext*>(context))
         {
             serializeContext->Class<ThirdPersonCameraComponent, AZ::Component>()
-                ->Version(2)
+                ->Version(3)
                 ->Field("TargetEntity", &ThirdPersonCameraComponent::m_targetEntity)
                 ->Field("Distance", &ThirdPersonCameraComponent::m_distance)
                 ->Field("TargetHeight", &ThirdPersonCameraComponent::m_targetHeight)
@@ -40,7 +40,9 @@ namespace SchoolGameplay
         m_distance = std::max(m_distance, 0.1f);
         m_collisionRadius = std::max(m_collisionRadius, 0.01f);
         m_collisionPadding = std::max(m_collisionPadding, 0.0f);
-        m_minDistance = std::clamp(m_minDistance, 0.1f, m_distance);
+        // Allow the camera to move almost onto the focus point if a wall is very close.
+        // A fixed 0.35 m floor could otherwise keep the camera on the far side of a wall.
+        m_minDistance = std::clamp(m_minDistance, 0.0f, m_distance);
         m_distanceRecoverySpeed = std::max(m_distanceRecoverySpeed, 0.1f);
         m_currentDistance = m_distance;
         m_pitchRadians = AZ::DegToRad(m_pitchDegrees);
@@ -81,6 +83,11 @@ namespace SchoolGameplay
         const AZ::Vector3 target =
             targetTransform.GetTranslation() + AZ::Vector3(0.0f, 0.0f, m_targetHeight);
 
+        AZ::Transform cameraTransform = AZ::Transform::CreateIdentity();
+        AZ::TransformBus::EventResult(
+            cameraTransform, GetEntityId(), &AZ::TransformInterface::GetWorldTM);
+        const AZ::Vector3 currentPosition = cameraTransform.GetTranslation();
+
         const float orbitDistance = std::max(m_distance, m_minDistance);
         const float horizontalDistance = orbitDistance * std::cos(m_pitchRadians);
         const AZ::Vector3 offset(
@@ -89,77 +96,102 @@ namespace SchoolGameplay
             std::sin(m_pitchRadians) * orbitDistance);
         const AZ::Vector3 cameraDirection = offset / orbitDistance;
 
-        // Sweep a small sphere from the focus point to the desired camera position.
-        // Unlike a line ray, the sphere accounts for the camera's near-field volume.
-        float safeDistance = orbitDistance;
-        if (auto* sceneInterface = AZ::Interface<AzPhysics::SceneInterface>::Get())
+        // PhysX sphere casts test a volume, which is safer than a zero-width ray.
+        // The first cast constrains the target-to-camera line of sight.
+        auto castSafeDistance = [&](const AZ::Vector3& start, const AZ::Vector3& direction, float distance)
         {
-            const AzPhysics::SceneHandle sceneHandle =
-                sceneInterface->GetSceneHandle(AzPhysics::DefaultPhysicsSceneName);
-
-            if (sceneHandle != AzPhysics::InvalidSceneHandle)
+            float safeDistance = distance;
+            if (distance <= 0.001f)
             {
-                AzPhysics::ShapeCastRequest request =
-                    AzPhysics::ShapeCastRequestHelpers::CreateSphereCastRequest(
-                        m_collisionRadius,
-                        AZ::Transform::CreateTranslation(target),
-                        cameraDirection,
-                        orbitDistance,
-                        AzPhysics::SceneQuery::QueryType::StaticAndDynamic,
-                        AzPhysics::CollisionGroup::All,
-                        nullptr);
+                return safeDistance;
+            }
 
-                // Multiple hits allow the player's own character controller to be ignored
-                // while still finding a wall or prop farther along the same sweep.
-                request.m_reportMultipleHits = true;
-                request.m_maxResults = 64;
+            if (auto* sceneInterface = AZ::Interface<AzPhysics::SceneInterface>::Get())
+            {
+                const AzPhysics::SceneHandle sceneHandle =
+                    sceneInterface->GetSceneHandle(AzPhysics::DefaultPhysicsSceneName);
 
-                const AzPhysics::SceneQueryHits hits =
-                    sceneInterface->QueryScene(sceneHandle, &request);
-
-                for (const AzPhysics::SceneQueryHit& hit : hits.m_hits)
+                if (sceneHandle != AzPhysics::InvalidSceneHandle)
                 {
-                    if (!hit.IsValid() || hit.m_entityId == m_targetEntity)
-                    {
-                        continue;
-                    }
+                    AzPhysics::ShapeCastRequest request =
+                        AzPhysics::ShapeCastRequestHelpers::CreateSphereCastRequest(
+                            m_collisionRadius,
+                            AZ::Transform::CreateTranslation(start),
+                            direction,
+                            distance,
+                            AzPhysics::SceneQuery::QueryType::StaticAndDynamic,
+                            AzPhysics::CollisionGroup::All,
+                            nullptr);
 
-                    safeDistance = std::min(
-                        safeDistance,
-                        std::max(0.0f, hit.m_distance - m_collisionRadius - m_collisionPadding));
+                    request.m_reportMultipleHits = true;
+                    request.m_maxResults = 64;
+
+                    const AzPhysics::SceneQueryHits hits =
+                        sceneInterface->QueryScene(sceneHandle, &request);
+
+                    for (const AzPhysics::SceneQueryHit& hit : hits.m_hits)
+                    {
+                        if (!hit.IsValid() || hit.m_entityId == m_targetEntity)
+                        {
+                            continue;
+                        }
+
+                        safeDistance = std::min(
+                            safeDistance,
+                            std::max(0.0f, hit.m_distance - m_collisionRadius - m_collisionPadding));
+                    }
                 }
+            }
+            return safeDistance;
+        };
+
+        const float safeOrbitDistance =
+            castSafeDistance(target, cameraDirection, orbitDistance);
+        const AZ::Vector3 orbitPosition = target + cameraDirection * safeOrbitDistance;
+
+        // A second sweep checks the camera's actual movement path. This prevents
+        // orbit rotation from cutting through the outside of a corner.
+        AZ::Vector3 desiredPosition = orbitPosition;
+        AZ::Vector3 path = desiredPosition - currentPosition;
+        float pathLength = path.GetLength();
+        bool pathBlocked = false;
+
+        if (pathLength > 0.02f)
+        {
+            const AZ::Vector3 pathDirection = path / pathLength;
+            const float safePathLength = castSafeDistance(currentPosition, pathDirection, pathLength);
+            if (safePathLength < pathLength - 0.002f)
+            {
+                desiredPosition = currentPosition + pathDirection * safePathLength;
+                pathBlocked = true;
             }
         }
 
-        safeDistance = std::clamp(safeDistance, m_minDistance, orbitDistance);
-
-        // Retract immediately when an obstruction appears so the camera cannot ease
-        // through the wall. Restore the preferred distance gradually after it clears.
-        const bool retracting = safeDistance < m_currentDistance;
-        if (retracting)
+        const bool retracting = safeOrbitDistance < m_currentDistance || pathBlocked;
+        if (safeOrbitDistance < m_currentDistance)
         {
-            m_currentDistance = safeDistance;
+            m_currentDistance = safeOrbitDistance;
         }
         else
         {
             const float recoveryBlend = 1.0f - std::exp(-m_distanceRecoverySpeed * deltaTime);
-            m_currentDistance += (safeDistance - m_currentDistance) * recoveryBlend;
+            m_currentDistance += (safeOrbitDistance - m_currentDistance) * recoveryBlend;
         }
 
-        const AZ::Vector3 desiredPosition = target + cameraDirection * m_currentDistance;
+        if (!pathBlocked)
+        {
+            const float positionBlend = retracting
+                ? 1.0f
+                : 1.0f - std::exp(-m_smoothing * deltaTime);
+            cameraTransform.SetTranslation(
+                currentPosition + (desiredPosition - currentPosition) * positionBlend);
+        }
+        else
+        {
+            // Stop at the first safe point on the swept path instead of crossing the wall.
+            cameraTransform.SetTranslation(desiredPosition);
+        }
 
-        AZ::Transform cameraTransform = AZ::Transform::CreateIdentity();
-        AZ::TransformBus::EventResult(
-            cameraTransform, GetEntityId(), &AZ::TransformInterface::GetWorldTM);
-
-        const AZ::Vector3 currentPosition = cameraTransform.GetTranslation();
-        const float positionBlend = retracting
-            ? 1.0f
-            : 1.0f - std::exp(-m_smoothing * deltaTime);
-        cameraTransform.SetTranslation(
-            currentPosition + (desiredPosition - currentPosition) * positionBlend);
-
-        // Camera local +Y faces the target; rotate around world up, then apply pitch.
         const AZ::Quaternion yaw = AZ::Quaternion::CreateRotationZ(m_yawRadians);
         const AZ::Quaternion pitch = AZ::Quaternion::CreateRotationX(-m_pitchRadians);
         cameraTransform.SetRotation(yaw * pitch);
