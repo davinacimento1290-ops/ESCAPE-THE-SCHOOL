@@ -33,7 +33,7 @@ Jogo 3D de terror e sobrevivência para Android, em terceira pessoa, com apresen
 |---|---|---|
 | 0 | Validar O3DE, Android, backend gráfico e build em nuvem gratuita | Em andamento — documentação oficial e template DefaultProject consultados; CI Android ainda não validada |
 | 1 | Projeto O3DE real, configuração e compilação mínima Android | Em andamento — manifesto, CMake e Gem C++ adicionados; configuração/build com engine ainda pendentes |
-| 2 | Personagem 3D, câmera e controles | Em andamento — movimento relativo à câmera e órbita da câmera implementados como base C++; sprint com stamina e ritmo furtivo adicionados; PhysX, input touch, colisão da câmera e validação pendentes |
+| 2 | Personagem 3D, câmera e controles | Em andamento — movimento relativo à câmera enviado ao PhysX Character Controller, gravidade e velocidade terminal adicionadas em código; sprint com stamina e ritmo furtivo; integração ainda precisa compilar e ser validada em cena; input touch e colisão da câmera pendentes |
 | 3 | Primeiro ambiente escolar 3D e pipeline de assets | Pendente |
 | 4 | Interação, inventário, objetivos e salvamento | Pendente |
 | 5 | IA de ameaça e furtividade | Pendente |
@@ -77,7 +77,7 @@ Arquivos adicionados ao repositório:
 - `ThirdPersonCameraComponent`: câmera orbital com suavização e controle de yaw/pitch.
 - `docs/PLAYER_CAMERA_IMPLEMENTATION.md`: escopo, integração planejada e limitações atuais.
 
-**Limitações explícitas:** os componentes ainda não foram compilados contra uma instalação O3DE; a movimentação ainda altera o transform diretamente e não resolve colisões/gravidade via PhysX; wrappers de Editor, input touch, prefab, personagem animado e câmera com colisão ainda não existem. Não há APK nem teste em dispositivo.
+**Limitações explícitas:** a movimentação agora usa o contrato genérico de personagem do PhysX e não faz fallback para teleporte de transform; a integração ainda não foi compilada ou testada numa cena O3DE. A detecção de contato vertical é provisória e precisa ser validada contra chão, teto, rampas, degraus e bordas. Wrappers de Editor, input touch, prefab, personagem animado e câmera com colisão ainda não existem. Não há APK nem teste em dispositivo.
 
 ### Auditoria automatizada adicionada
 
