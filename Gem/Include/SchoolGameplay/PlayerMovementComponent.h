@@ -40,6 +40,9 @@ namespace SchoolGameplay
         float m_stamina = 5.0f;
         float m_sprintDrainPerSecond = 1.0f;
         float m_staminaRecoveryPerSecond = 0.7f;
+        float m_gravity = 18.0f;
+        float m_terminalFallSpeed = 45.0f;
+        float m_verticalVelocity = 0.0f;
         bool m_sprinting = false;
         bool m_stealthMoving = false;
     };
