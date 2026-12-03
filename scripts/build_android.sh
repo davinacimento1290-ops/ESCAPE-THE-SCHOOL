@@ -5,6 +5,7 @@ ENGINE="${O3DE_ENGINE_PATH:-}"
 SDK="${ANDROID_SDK_ROOT:-${ANDROID_HOME:-}}"
 NDK_VERSION="${ANDROID_NDK_VERSION:-}"
 API_LEVEL="${ANDROID_API_LEVEL:-35}"
+GRADLE_HOME="${GRADLE_HOME:-}"
 BUILD_DIR="${ANDROID_BUILD_PATH:-$ROOT/build/android}"
 ARTIFACT_DIR="${ANDROID_ARTIFACT_DIR:-$ROOT/artifacts}"
 fail() { echo "::error::$*" >&2; exit 1; }
@@ -29,6 +30,9 @@ need cmake
 need ninja
 need gradle
 need python3
+[[ -n "$GRADLE_HOME" && -x "$GRADLE_HOME/bin/gradle" ]] || fail "GRADLE_HOME não aponta para o Gradle instalado pelo bootstrap."
+export GRADLE_HOME PATH="$GRADLE_HOME/bin:$PATH"
+[[ "$(gradle --version | awk '/^Gradle / {print $2; exit}')" == "8.10.2" ]] || fail "O Gradle ativo não é 8.10.2."
 cmake --version | head -n 1
 java -version 2>&1 | head -n 1
 gradle --version | grep -m1 '^Gradle ' || true
@@ -38,11 +42,15 @@ FREE_KB="$(df -Pk "$ROOT" | awk 'NR==2 {print $4}')"
 (( FREE_KB >= 20 * 1024 * 1024 )) || fail "São necessários pelo menos 20 GiB livres; disponíveis: $((FREE_KB / 1024 / 1024)) GiB."
 export ANDROID_HOME="$SDK" ANDROID_SDK_ROOT="$SDK" O3DE_ENGINE_PATH="$ENGINE" O3DE_PROJECT_PATH="$ROOT"
 O3DE="$ENGINE/scripts/o3de.sh"
+python3 "$ROOT/scripts/patch_o3de_headless_export.py" "$ENGINE/scripts/o3de/o3de/export_project.py"
 "$O3DE" android-configure --set-value "sdk.root=$SDK" --global
 "$O3DE" android-configure --set-value "platform.sdk.api=$API_LEVEL" --global
 "$O3DE" android-configure --set-value "ndk.version=$NDK_VERSION" --global
 "$O3DE" android-configure --set-value "android.gradle.plugin=8.1.0" --global
+"$O3DE" android-configure --set-value "gradle.home=$GRADLE_HOME" --global
 "$O3DE" android-configure --validate
+"$O3DE" android-configure --list | tee "$ROOT/build/android-settings.txt"
+grep -F "gradle.home = $GRADLE_HOME" "$ROOT/build/android-settings.txt" >/dev/null || fail "O3DE não confirmou gradle.home=$GRADLE_HOME."
 EXPORT_SCRIPT="$ENGINE/scripts/o3de/ExportScripts/export_source_android.py"
 [[ -f "$EXPORT_SCRIPT" ]] || fail "Export script Android não encontrado: $EXPORT_SCRIPT"
 rm -rf "$BUILD_DIR" "$ARTIFACT_DIR"
@@ -53,6 +61,7 @@ mkdir -p "$BUILD_DIR" "$ARTIFACT_DIR"
   --android-build-path "$BUILD_DIR" \
   --config profile \
   --asset-mode PAK \
+  --build-assets \
   --skip-build-tools
 mapfile -t APK_FILES < <(find "$BUILD_DIR" -type f -name '*.apk' -not -path '*/intermediates/*' -print | sort)
 (("${#APK_FILES[@]}" > 0)) || fail "O processo terminou sem produzir APK."
