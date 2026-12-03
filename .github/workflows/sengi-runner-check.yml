@@ -2,6 +2,10 @@ name: Sengi runner connection check
 
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/sengi-runner-check.yml'
 
 permissions:
   contents: read
