@@ -31,9 +31,9 @@ Jogo 3D de terror e sobrevivência para Android, em terceira pessoa, com apresen
 
 | Fase | Entrega | Estado |
 |---|---|---|
-| 0 | Validar O3DE, Android, backend gráfico e build em nuvem gratuita | Em andamento — documentação oficial e template DefaultProject consultados; CI Android ainda não validada |
+| 0 | Validar O3DE, Android, backend gráfico e build em nuvem gratuita | Em andamento — baseline 26.05.0 definido; ambiente de build e CI ainda não validados |
 | 1 | Projeto O3DE real, configuração e compilação mínima Android | Em andamento — manifesto, CMake e Gem C++ adicionados; configuração/build com engine ainda pendentes |
-| 2 | Personagem 3D, câmera e controles | Em andamento — movimento relativo à câmera enviado ao PhysX Character Controller, gravidade, velocidade terminal, sprint e stamina adicionados em código; câmera orbital agora tem sphere cast PhysX para obstrução, retração imediata e recuperação gradual; tudo aguarda compilação e validação em cena; input touch pendente |
+| 2 | Personagem 3D, câmera e controles | Em andamento — movimentação PhysX, câmera com dois sphere casts e adaptador multi-touch Android adicionados em código; aguardam compilação e testes de cena/dispositivo; interface visual touch ainda pendente |
 | 3 | Primeiro ambiente escolar 3D e pipeline de assets | Pendente — não iniciar antes da validação da base |
 | 4 | Interação, inventário, objetivos e salvamento | Pendente |
 | 5 | IA de ameaça e furtividade | Pendente |
@@ -41,46 +41,60 @@ Jogo 3D de terror e sobrevivência para Android, em terceira pessoa, com apresen
 | 7 | Otimização e testes em dispositivos | Pendente |
 | 8 | Build candidata e validação final | Pendente |
 
-## Viabilidade técnica já verificada
-A documentação oficial atual do O3DE informa:
-- O backend Vulkan do Atom RHI suporta Android; a documentação do RHI indica Android como plataforma Vulkan.
-- O pipeline pré-configurado de baixo custo é o pipeline padrão para Android e iOS. Portanto, o objetivo é qualidade visual alta dentro do orçamento mobile, não presumir que todos os efeitos do pipeline desktop estarão disponíveis.
-- O empacotamento Android usa Gradle, CMake e código Java/C++; também exige SDK/NDK, Ninja e processamento de assets pelo Asset Processor antes de gerar o projeto Android.
-- As consultas físicas PhysX do O3DE incluem sphere casts, que varrem um volume ao longo de uma direção e são adequados para detectar obstruções com volume, em vez de usar apenas um raio fino.
+## Baseline técnico
+- Engine: O3DE **26.05.0**.
+- Plataforma principal: Android.
+- Backend gráfico pretendido: Vulkan via Atom RHI.
+- A engine precisa estar instalada/registrada para o projeto; não basta ter o repositório do jogo.
+- O pipeline Android requer Android SDK/NDK, JDK, Gradle/Android Gradle Plugin, CMake 3.30+ e Ninja, além do Asset Processor com a plataforma Android habilitada.
+- O3DE Android usa Gradle para o APK, CMake para código nativo e Java para o app Android.
+- O build Android ainda não foi executado.
 
 Fontes oficiais:
-- https://docs.o3de.org/docs/atom-guide/dev-guide/rhi/
-- https://docs.o3de.org/docs/atom-guide/dev-guide/render-pipelines/
+- https://docs.o3de.org/docs/release-notes/2605-0-release-notes/
 - https://docs.o3de.org/docs/user-guide/platforms/android/
+- https://docs.o3de.org/docs/user-guide/build/configure-and-build/
 - https://docs.o3de.org/docs/user-guide/interactivity/physics/nvidia-physx/scene-queries/
+- https://docs.o3de.org/docs/user-guide/interactivity/input/
+- https://docs.o3de.org/docs/user-guide/editor/editor-automation/
 
 ## Restrições e critérios
-- Motor escolhido inicialmente: O3DE. Não trocar por Godot, Unity ou Unreal sem autorização.
+- Motor escolhido: O3DE. Não trocar por Godot, Unity ou Unreal sem autorização.
 - Android é o alvo principal.
-- Vulkan é o backend gráfico pretendido para Android; ainda falta validar a versão escolhida do motor e uma build executável.
+- Vulkan é o backend gráfico pretendido; ainda falta validar inicialização e renderização numa build executável.
 - Não usar OpenGL como fallback sem autorização explícita.
 - Não usar WebView, HTML ou canvas para simular o jogo 3D.
-- Antes de adicionar arquivos de engine, confirmar convenções e versões oficiais do O3DE.
 - Não criar placeholders vazios nem alegar que sistemas existem sem implementação.
 - Não afirmar build, instalação ou teste sem logs/evidência.
-- Priorizar ferramentas e runners gratuitos; medir os limites reais antes de prometer build completa.
+- Priorizar ferramentas e runners gratuitos; medir limites reais antes de prometer build completa.
+- Nenhum cenário escolar deve começar antes da validação da câmera, movimentação e controles.
 
 ## Registro de execução
-Documentação de O3DE Android/Vulkan e do pipeline mobile foi consultada. Nenhuma build Android, execução em dispositivo ou sistema jogável foi confirmada ainda.
 
-## Atualização de implementação — 2026-12-02
-
-Arquivos adicionados ao repositório:
-- `project.json` e `CMakeLists.txt`: base de projeto O3DE seguindo o template oficial DefaultProject.
-- `cmake/EngineFinder.cmake`: mecanismo oficial de descoberta/registro de engine.
-- `Gem/`: Gem C++ `SchoolGameplay`, com arquivos CMake e suporte PAL para Android, Linux e Windows.
+### Implementação de gameplay
 - `PlayerControlBus`: contrato de input por entidade para movimento, câmera, corrida e movimento furtivo.
-- `PlayerMovementComponent`: deslocamento relativo à câmera, orientação na direção do movimento, sprint com consumo/recuperação de stamina e ritmo furtivo configurável.
-- `ThirdPersonCameraComponent`: câmera orbital suavizada com yaw/pitch e consultas sphere cast PhysX para evitar obstáculos.
-- `docs/PLAYER_CAMERA_IMPLEMENTATION.md`: requisitos de configuração, parâmetros iniciais, comportamento e limitações da câmera e do personagem.
+- `PlayerMovementComponent`: movimento relativo à câmera, corrida com stamina, ritmo furtivo e gravidade enviada ao PhysX Character Controller.
+- `ThirdPersonCameraComponent`: órbita de terceira pessoa, yaw/pitch, sphere cast do foco até a câmera e segundo sphere cast no caminho de movimento para evitar cortar cantos.
+- `TouchControlComponent`: leitura de até dez canais touch O3DE; joystick lógico na metade esquerda, câmera por arrasto na direita e zonas reservadas para corrida/furtividade no canto inferior direito.
+- `Editor/Scripts/CreateCameraCollisionLab.py`: script de Editor para criar sala de teste com colisores PhysX estáticos, paredes, porta, canto em L e moldura de porta.
+- `tests/camera_collision/README.md`: instruções de geração e matriz de testes.
 
-**Limitações explícitas:** movimentação e colisão da câmera estão implementadas no código-fonte, mas ainda não foram compiladas ou testadas numa cena O3DE. A detecção de contato vertical do personagem é provisória e precisa ser validada contra chão, teto, rampas, degraus e bordas. A câmera consulta a cena física padrão; uma cena personalizada exigirá configuração adicional. Wrappers de Editor, input touch, prefab, personagem animado e cenário ainda não existem. Não há APK nem teste em dispositivo.
+### Limitações explícitas
+- Os arquivos acima foram enviados ao GitHub, mas não foram compilados contra O3DE 26.05.0.
+- O script da sala de testes não foi executado no Editor; a geração e os nomes de componentes precisam ser confirmados.
+- O adaptador touch ainda não tem HUD visível; joystick e botões gráficos, safe areas e ação de interação estão pendentes.
+- A câmera ainda precisa ser testada em runtime para verificar cantos, portas, lintéis, props dinâmicos e a própria cápsula do jogador.
+- O estado de contato vertical do personagem usa uma heurística ainda não validada.
+- Não há APK nem teste em dispositivo.
 
-### Auditoria automatizada adicionada
+## Próximos passos obrigatórios
+1. Obter uma distribuição O3DE 26.05.0 compatível com o runner e registrar a engine.
+2. Executar configure/build CMake da Gem e do GameLauncher, corrigindo erros reais de compilação.
+3. Executar o script `CreateCameraCollisionLab.py` no Editor e corrigir problemas de geração.
+4. Rodar a matriz de câmera; corrigir os casos de falha e repetir.
+5. Integrar o adaptador touch com a cena e validar dois dedos simultâneos em Android.
+6. Criar HUD touch visível e só então marcar os controles como completos.
+7. Somente após aprovação das etapas acima, iniciar o cenário escolar.
 
-Foi adicionado `.github/workflows/o3de-structure-check.yml` com o script `scripts/validate_o3de_project.py`. Essa verificação cobre os manifestos JSON e a presença dos arquivos-base do Gem. Ela não substitui a configuração CMake nem a compilação O3DE. Até esta revisão, não foi obtido um registro de execução do workflow; portanto, a auditoria automatizada também permanece sem validação observada.
+## Auditoria automatizada
+`.github/workflows/o3de-structure-check.yml` valida manifestos e presença de arquivos. Ela não configura CMake, não compila a engine e não gera APK. Uma execução desse workflow não pode ser tratada como aprovação de runtime.
