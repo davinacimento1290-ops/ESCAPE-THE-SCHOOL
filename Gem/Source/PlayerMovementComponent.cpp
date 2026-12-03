@@ -29,13 +29,13 @@ namespace SchoolGameplay
 
     void PlayerMovementComponent::Activate()
     {
-        m_maxStamina = AZStd::GetMax(m_maxStamina, 0.1f);
-        m_stamina = AZStd::GetClamp(m_stamina, 0.0f, m_maxStamina);
-        m_walkSpeed = AZStd::GetMax(m_walkSpeed, 0.0f);
-        m_sprintSpeed = AZStd::GetMax(m_sprintSpeed, 0.0f);
-        m_stealthSpeed = AZStd::GetMax(m_stealthSpeed, 0.0f);
-        m_sprintDrainPerSecond = AZStd::GetMax(m_sprintDrainPerSecond, 0.0f);
-        m_staminaRecoveryPerSecond = AZStd::GetMax(m_staminaRecoveryPerSecond, 0.0f);
+        m_maxStamina = std::max(m_maxStamina, 0.1f);
+        m_stamina = std::clamp(m_stamina, 0.0f, m_maxStamina);
+        m_walkSpeed = std::max(m_walkSpeed, 0.0f);
+        m_sprintSpeed = std::max(m_sprintSpeed, 0.0f);
+        m_stealthSpeed = std::max(m_stealthSpeed, 0.0f);
+        m_sprintDrainPerSecond = std::max(m_sprintDrainPerSecond, 0.0f);
+        m_staminaRecoveryPerSecond = std::max(m_staminaRecoveryPerSecond, 0.0f);
         PlayerControlBus::Handler::BusConnect(GetEntityId());
         AZ::TickBus::Handler::BusConnect();
     }
@@ -79,11 +79,11 @@ namespace SchoolGameplay
 
         if (sprintingThisFrame)
         {
-            m_stamina = AZStd::GetMax(0.0f, m_stamina - m_sprintDrainPerSecond * deltaTime);
+            m_stamina = std::max(0.0f, m_stamina - m_sprintDrainPerSecond * deltaTime);
         }
         else
         {
-            m_stamina = AZStd::GetMin(
+            m_stamina = std::min(
                 m_maxStamina, m_stamina + m_staminaRecoveryPerSecond * deltaTime);
         }
 
