@@ -4,6 +4,7 @@
 #include <SchoolGameplay/SchoolGameplayTypeIds.h>
 #include <SchoolGameplay/PlayerMovementComponent.h>
 #include <SchoolGameplay/ThirdPersonCameraComponent.h>
+#include <SchoolGameplay/TouchControlComponent.h>
 
 namespace SchoolGameplay
 {
@@ -17,7 +18,8 @@ namespace SchoolGameplay
         {
             m_descriptors.insert(m_descriptors.end(), {
                 PlayerMovementComponent::CreateDescriptor(),
-                ThirdPersonCameraComponent::CreateDescriptor()
+                ThirdPersonCameraComponent::CreateDescriptor(),
+                TouchControlComponent::CreateDescriptor()
             });
         }
     };
