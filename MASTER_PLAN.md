@@ -31,8 +31,8 @@ Jogo 3D de terror e sobrevivência para Android, em terceira pessoa, com apresen
 
 | Fase | Entrega | Estado |
 |---|---|---|
-| 0 | Validar O3DE, Android, backend gráfico e build em nuvem gratuita | Em andamento — baseline 26.05.0 definido; ambiente de build e CI ainda não validados |
-| 1 | Projeto O3DE real, configuração e compilação mínima Android | Em andamento — manifesto, CMake e Gem C++ adicionados; configuração/build com engine ainda pendentes |
+| 0 | Validar O3DE, Android, backend gráfico e build em nuvem | Em andamento — baseline 26.05.0 definido; auditoria SHA-256 aprovada; runner dedicado ainda não configurado |
+| 1 | Projeto O3DE real, configuração e compilação mínima Android | Pipeline e script de export Android preparados; engine/SDK no runner, compilação C++ e APK ainda pendentes |
 | 2 | Personagem 3D, câmera e controles | Em andamento — movimentação PhysX, câmera com dois sphere casts e adaptador multi-touch Android adicionados em código; aguardam compilação e testes; HUD touch ainda pendente |
 | 3 | Primeiro ambiente escolar 3D e pipeline de assets | Em andamento — gerador do blockout SchoolEnvironment adicionado; ainda não executado no Editor nem validado |
 | 4 | Interação, inventário, objetivos e salvamento | Pendente |
@@ -47,7 +47,7 @@ Jogo 3D de terror e sobrevivência para Android, em terceira pessoa, com apresen
 - Backend gráfico pretendido: Vulkan via Atom RHI.
 - A engine precisa estar instalada/registrada para o projeto; não basta ter o repositório do jogo.
 - O pipeline Android requer Android SDK/NDK, JDK, Gradle/Android Gradle Plugin, CMake 3.30+ e Ninja, além do Asset Processor com a plataforma Android habilitada.
-- O build Android ainda não foi executado.
+- O build Android ainda não foi executado. O workflow manual está em `.github/workflows/android-build.yml`; requer runner Linux dedicado com O3DE 26.05.0 e toolchain Android já instalados.
 
 Fontes oficiais:
 - https://docs.o3de.org/docs/release-notes/2605-0-release-notes/
@@ -102,3 +102,12 @@ Fontes oficiais:
 
 ## Auditoria automatizada
 `.github/workflows/o3de-structure-check.yml` valida manifestos e presença de arquivos. Ela não configura CMake, não compila a engine e não gera APK. Uma execução desse workflow não pode ser tratada como aprovação de runtime.
+
+
+### Preparação do pipeline Android (2026-12-02)
+- Adicionado `scripts/build_android.sh`: valida variáveis e ferramentas Android, configura o O3DE CLI, chama o fluxo oficial `export_source_android.py` em perfil `profile` com assets PAK e recolhe os APKs gerados com checksum SHA-256.
+- Adicionado `.github/workflows/android-build.yml`: workflow manual, checkout SHA-256, auditoria de metadados, execução do script e publicação do APK como artefato por 14 dias.
+- Adicionado `docs/ANDROID_BUILD_PREPARATION.md`: requisitos do runner, variáveis necessárias, procedimento de execução e limitações.
+- O workflow usa labels de runner `self-hosted, linux, x64, o3de-26.05-android`. Não foi configurado runner remoto nem instalada a engine.
+- O pipeline depende de uma distribuição SDK O3DE 26.05.0 com ferramentas host pré-compiladas. A execução usa `--skip-build-tools` para não tentar compilar a engine inteira no job.
+- **Estado:** arquivos preparados no GitHub; workflow Android ainda não executado; não há APK.
