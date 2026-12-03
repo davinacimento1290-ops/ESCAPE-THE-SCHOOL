@@ -66,6 +66,7 @@ def main() -> None:
         "Editor/Scripts/CreateSchoolEnvironment.py",
         "Levels/SchoolEnvironment/README.md",
         "scripts/build_android.sh",
+        "scripts/check_android_runner.sh",
         ".github/workflows/android-build.yml",
         "docs/ANDROID_BUILD_PREPARATION.md",
     ]
@@ -89,13 +90,14 @@ def main() -> None:
         fail(f"invalid Python syntax in {editor_script.relative_to(ROOT)}: {exc}")
 
     build_script = ROOT / "scripts/build_android.sh"
-    try:
-        subprocess.run(["bash", "-n", str(build_script)], check=True, capture_output=True, text=True)
-    except (OSError, subprocess.CalledProcessError) as exc:
-        detail = getattr(exc, "stderr", "") or str(exc)
-        fail(f"invalid shell syntax in scripts/build_android.sh: {detail}")
+    for shell_script in (ROOT / "scripts/build_android.sh", ROOT / "scripts/check_android_runner.sh"):
+        try:
+            subprocess.run(["bash", "-n", str(shell_script)], check=True, capture_output=True, text=True)
+        except (OSError, subprocess.CalledProcessError) as exc:
+            detail = getattr(exc, "stderr", "") or str(exc)
+            fail(f"invalid shell syntax in {shell_script.relative_to(ROOT)}: {detail}")
 
-    print("O3DE metadata, source layout, Editor Python and Android build shell syntax: OK")
+    print("O3DE metadata, source layout, Editor Python and Android shell syntax: OK")
     print("Note: this audit does not run Editor APIs, configure CMake, compile O3DE, package Android, or test a device.")
 
 
