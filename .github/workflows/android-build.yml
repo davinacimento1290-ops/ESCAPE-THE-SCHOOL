@@ -44,6 +44,10 @@ jobs:
       - name: Audit project metadata
         run: python3 scripts/validate_o3de_project.py
 
+      - name: Verify dedicated Android runner environment
+        shell: bash
+        run: bash scripts/check_android_runner.sh
+
       - name: Build Android APK with O3DE 26.05.0
         shell: bash
         run: bash scripts/build_android.sh
