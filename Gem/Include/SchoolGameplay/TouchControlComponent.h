@@ -7,6 +7,7 @@
 
 #include <AzFramework/Input/Events/InputChannelEventListener.h>
 
+#include <SchoolGameplay/PlayerControlBus.h>
 #include <SchoolGameplay/SchoolGameplayTypeIds.h>
 
 namespace SchoolGameplay
