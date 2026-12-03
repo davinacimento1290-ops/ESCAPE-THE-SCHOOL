@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Fast metadata/structure audit for the ESCAPE THE SCHOOL O3DE project."""
+"""Fast metadata, layout and editor-script syntax audit for ESCAPE THE SCHOOL."""
 
 from __future__ import annotations
 
@@ -41,6 +41,8 @@ def main() -> None:
         fail("project.json must register the Gem external subdirectory")
     if "SchoolGameplay" not in project.get("gem_names", []):
         fail("SchoolGameplay is not enabled in project.json")
+    if "WhiteBox" not in project.get("gem_names", []):
+        fail("WhiteBox is not enabled in project.json")
     if gem.get("gem_name") != "SchoolGameplay":
         fail("Gem/gem.json gem_name must be SchoolGameplay")
 
@@ -59,6 +61,9 @@ def main() -> None:
         "Gem/Source/PlayerMovementComponent.cpp",
         "Gem/Source/ThirdPersonCameraComponent.cpp",
         "Gem/Source/SchoolGameplayModule.cpp",
+        "Editor/Scripts/CreateCameraCollisionLab.py",
+        "Editor/Scripts/CreateSchoolEnvironment.py",
+        "Levels/SchoolEnvironment/README.md",
     ]
     for relative in required:
         require_file(relative)
@@ -73,8 +78,14 @@ def main() -> None:
         if "${" in content:
             fail(f"unexpanded template token in {list_file}")
 
-    print("O3DE project metadata and required source layout: OK")
-    print("Note: this audit does not configure CMake, compile O3DE, package Android, or test a device.")
+    editor_script = ROOT / "Editor/Scripts/CreateSchoolEnvironment.py"
+    try:
+        compile(editor_script.read_text(encoding="utf-8"), str(editor_script), "exec")
+    except (OSError, SyntaxError) as exc:
+        fail(f"invalid Python syntax in {editor_script.relative_to(ROOT)}: {exc}")
+
+    print("O3DE metadata, source layout and school generator Python syntax: OK")
+    print("Note: this audit does not run Editor APIs, configure CMake, compile O3DE, package Android, or test a device.")
 
 
 if __name__ == "__main__":
