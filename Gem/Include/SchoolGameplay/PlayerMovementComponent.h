@@ -11,8 +11,7 @@
 namespace SchoolGameplay
 {
     //! Camera-relative third-person locomotion controller.
-    //! Current scope: input interpretation and transform-based locomotion only.
-    //! PhysX collision resolution, grounding, slopes and gravity are not implemented yet.
+    //! Transform-based locomotion is used until PhysX character-controller integration.
     class PlayerMovementComponent final
         : public AZ::Component
         , private AZ::TickBus::Handler
@@ -30,11 +29,18 @@ namespace SchoolGameplay
         void OnTick(float deltaTime, AZ::ScriptTimePoint time) override;
         void OnMoveInput(const AZ::Vector2& value) override;
         void OnSprintInput(bool pressed) override;
+        void OnStealthMoveInput(bool pressed) override;
 
         AZ::EntityId m_cameraEntity;
         AZ::Vector2 m_moveInput = AZ::Vector2::CreateZero();
         float m_walkSpeed = 2.2f;
         float m_sprintSpeed = 4.1f;
+        float m_stealthSpeed = 1.15f;
+        float m_maxStamina = 5.0f;
+        float m_stamina = 5.0f;
+        float m_sprintDrainPerSecond = 1.0f;
+        float m_staminaRecoveryPerSecond = 0.7f;
         bool m_sprinting = false;
+        bool m_stealthMoving = false;
     };
 }
