@@ -1,0 +1,55 @@
+#!/usr/bin/env bash
+set -Eeuo pipefail
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+ENGINE="${O3DE_ENGINE_PATH:-}"
+SDK="${ANDROID_SDK_ROOT:-${ANDROID_HOME:-}}"
+NDK_VERSION="${ANDROID_NDK_VERSION:-}"
+API_LEVEL="${ANDROID_API_LEVEL:-35}"
+BUILD_DIR="${ANDROID_BUILD_PATH:-$ROOT/build/android}"
+ARTIFACT_DIR="${ANDROID_ARTIFACT_DIR:-$ROOT/artifacts}"
+fail() { echo "::error::$*" >&2; exit 1; }
+need() { command -v "$1" >/dev/null 2>&1 || fail "Ferramenta ausente: $1"; }
+[[ -n "$ENGINE" && -d "$ENGINE" ]] || fail "Defina O3DE_ENGINE_PATH para O3DE 26.05.0."
+[[ -f "$ENGINE/engine.json" ]] || fail "Raiz da engine inválida: engine.json ausente."
+[[ -x "$ENGINE/scripts/o3de.sh" ]] || fail "scripts/o3de.sh ausente ou sem permissão."
+[[ -n "$SDK" && -d "$SDK" ]] || fail "Defina ANDROID_SDK_ROOT."
+[[ -n "$NDK_VERSION" ]] || fail "Defina ANDROID_NDK_VERSION com a revisão instalada."
+[[ -d "$SDK/ndk/$NDK_VERSION" ]] || fail "NDK $NDK_VERSION não encontrado em $SDK/ndk."
+[[ -n "${JAVA_HOME:-}" && -d "$JAVA_HOME" ]] || fail "JAVA_HOME ausente ou inválido."
+need java
+need cmake
+need ninja
+need gradle
+need python3
+cmake --version | head -n 1
+java -version 2>&1 | head -n 1
+gradle --version | grep -m1 '^Gradle ' || true
+ninja --version
+FREE_KB="$(df -Pk "$ROOT" | awk 'NR==2 {print $4}')"
+[[ "$FREE_KB" =~ ^[0-9]+$ ]] || fail "Não foi possível medir o espaço livre."
+(( FREE_KB >= 20 * 1024 * 1024 )) || fail "São necessários pelo menos 20 GiB livres; disponíveis: $((FREE_KB / 1024 / 1024)) GiB."
+export ANDROID_HOME="$SDK" ANDROID_SDK_ROOT="$SDK" O3DE_ENGINE_PATH="$ENGINE" O3DE_PROJECT_PATH="$ROOT"
+O3DE="$ENGINE/scripts/o3de.sh"
+"$O3DE" android-configure --set-value "sdk.root=$SDK" --global
+"$O3DE" android-configure --set-value "platform.sdk.api=$API_LEVEL" --global
+"$O3DE" android-configure --set-value "ndk.version=$NDK_VERSION" --global
+"$O3DE" android-configure --set-value "android.gradle.plugin=8.1.0" --global
+"$O3DE" android-configure --validate
+EXPORT_SCRIPT="$ENGINE/scripts/o3de/ExportScripts/export_source_android.py"
+[[ -f "$EXPORT_SCRIPT" ]] || fail "Export script Android não encontrado: $EXPORT_SCRIPT"
+rm -rf "$BUILD_DIR" "$ARTIFACT_DIR"
+mkdir -p "$BUILD_DIR" "$ARTIFACT_DIR"
+"$O3DE" export-project \
+  --export-script "$EXPORT_SCRIPT" \
+  --project-path "$ROOT" \
+  --android-build-path "$BUILD_DIR" \
+  --config profile \
+  --asset-mode PAK \
+  --skip-build-tools
+mapfile -t APK_FILES < <(find "$BUILD_DIR" -type f -name '*.apk' -not -path '*/intermediates/*' -print | sort)
+(("${#APK_FILES[@]}" > 0)) || fail "O processo terminou sem produzir APK."
+for apk in "${APK_FILES[@]}"; do
+  cp "$apk" "$ARTIFACT_DIR/"
+  echo "APK gerado: $ARTIFACT_DIR/$(basename "$apk")"
+done
+sha256sum "$ARTIFACT_DIR"/*.apk | tee "$ARTIFACT_DIR/SHA256SUMS.txt"
