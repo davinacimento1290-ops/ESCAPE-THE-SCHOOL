@@ -16,6 +16,12 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          # Push/manual runs audit the current main branch tip. PR runs audit
+          # the PR head commit. This avoids stale synthetic event SHAs after
+          # rapid sequential commits to main.
+          ref: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.sha || 'refs/heads/main' }}
+          fetch-depth: 1
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
