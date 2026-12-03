@@ -1,42 +1,46 @@
 # Player and third-person camera — implementation status
 
-## Components added
+## Components
 
-The `SchoolGameplay` O3DE Gem currently contains two runtime C++ components:
+The `SchoolGameplay` O3DE Gem contains:
 
-- `PlayerMovementComponent`: receives 2D movement input, converts it to camera-relative ground-plane movement, applies walk/sprint/stealth movement speeds, rotates the entity toward travel direction, and manages a stamina value for sprinting.
-- `ThirdPersonCameraComponent`: follows a target entity using a smoothed orbit offset and accepts look deltas to change yaw and pitch.
+- `PlayerMovementComponent`: camera-relative walk, sprint and stealth movement; stamina drain/recovery; vertical gravity; requests movement through O3DE's generic PhysX character API.
+- `ThirdPersonCameraComponent`: smoothed third-person orbit camera with yaw/pitch input.
 
-Both components subscribe to `PlayerControlBus`, addressed by the player entity ID. This lets a future touch-input adapter send movement/look/sprint/stealth commands without coupling the gameplay components to a specific UI implementation.
+## Required player entity setup
+
+The player entity must include O3DE's **PhysX Character Controller** component. The controller is kinematic: it resolves collisions with static world geometry, but does not apply gravity automatically. The gameplay component therefore applies vertical acceleration and submits the combined displacement through `Physics::CharacterRequestBus`.
+
+Configure the PhysX controller as a capsule sized for the character. Its collision layers must include the world geometry layer. The character entity's transform origin should be placed at the controller base/feet position.
+
+The movement component intentionally does not teleport the entity when a PhysX controller is missing. In that case it remains stationary instead of silently using the old transform-only approximation.
 
 ## Input contract
 
-The input adapter will send:
+The future touch adapter will send:
 
-- `OnMoveInput(AZ::Vector2)`: normalized horizontal/vertical movement in the range [-1, 1].
-- `OnLookInput(AZ::Vector2)`: relative pointer/touch delta.
-- `OnSprintInput(bool)`: sprint request state.
-- `OnStealthMoveInput(bool)`: reduced-speed movement request state.
+- `OnMoveInput(AZ::Vector2)`: normalized movement in [-1, 1].
+- `OnLookInput(AZ::Vector2)`: relative camera-look delta.
+- `OnSprintInput(bool)`: sprint request.
+- `OnStealthMoveInput(bool)`: reduced-speed movement request.
 
-## Sprint stamina and stealth pace
+## Physics behavior now implemented in source
 
-The movement component now includes configurable values for walking speed, sprint speed, stealth pace, maximum stamina, sprint drain per second, and stamina recovery per second. Stamina drains only while sprinting with movement input; otherwise it recovers up to its configured maximum. Stealth movement takes priority over sprinting.
+- Horizontal displacement is submitted to the PhysX character controller, allowing its collision solver to constrain movement.
+- Gravity and terminal falling speed are configurable.
+- Vertical movement blocked by the controller clears the accumulated vertical velocity, preventing continued acceleration into a floor or ceiling.
+- Sprint stamina drains only while sprinting with movement input and recovers otherwise.
+- Stealth pace overrides sprint pace.
 
-This is gameplay logic only: it does not yet display a stamina bar, change the character's animation/capsule height, or modify enemy perception. The input adapter and UI still need to be implemented.
+## Remaining engineering work
 
-## Current limitations — not yet a playable character
+1. Verify the exact component configuration and bus behavior against the pinned O3DE engine by compiling and running an integration scene.
+2. Replace the current blocked-vertical-motion contact heuristic with a dedicated grounded-state query if required by runtime tests; validate slopes, stairs, moving platforms and ledges.
+3. Add camera obstruction queries so the camera does not pass through walls.
+4. Add Editor-facing configuration wrappers and a player prefab containing the PhysX controller.
+5. Implement Android touch controls and connect them to `PlayerControlBus`.
+6. Add a rigged character and locomotion animation graph.
 
-1. Movement currently updates the entity world transform directly. PhysX character-controller integration, collision response, grounding, gravity, stairs and slope handling are still pending.
-2. Camera collision/obstruction handling is not implemented.
-3. The touch HUD/input adapter is not implemented; only the C++ input bus contract exists.
-4. Editor-facing component wrappers, prefab/level wiring and a real animated character asset are still pending.
-5. No runtime build, Android package or device test has been completed.
+## Validation status
 
-## Next implementation tasks
-
-1. Add Editor component wrappers so designers can configure both components in O3DE Editor.
-2. Integrate the PhysX character controller and use its movement/grounding API instead of direct transform translation.
-3. Add camera obstruction checks and stable camera collision response.
-4. Implement the Android touch adapter and connect its joystick/look zones to `PlayerControlBus`.
-5. Create a player prefab with a rigged character and locomotion animation graph.
-6. Validate the Gem with the pinned O3DE engine and then validate Android/Vulkan packaging.
+The code is committed but has not been compiled against O3DE. No integration scene, Android build, APK or device test exists yet. PhysX behavior is therefore an implementation in source awaiting engine-level validation, not a verified playable controller.
