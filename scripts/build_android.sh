@@ -57,13 +57,13 @@ EXPORT_SCRIPT="$ENGINE/scripts/o3de/ExportScripts/export_source_android.py"
 rm -rf "$BUILD_DIR" "$ARTIFACT_DIR"
 mkdir -p "$BUILD_DIR" "$ARTIFACT_DIR"
 "$O3DE" export-project \
-  --export-script "$EXPORT_SCRIPT" \
+  -es "$EXPORT_SCRIPT" \
   --project-path "$ROOT" \
   --android-build-path "$BUILD_DIR" \
-  --config profile \
+  -cfg profile \
   --asset-mode PAK \
-  --build-assets \
-  --skip-build-tools
+  -assets \
+  -sbt
 mapfile -t APK_FILES < <(find "$BUILD_DIR" -type f -name '*.apk' -not -path '*/intermediates/*' -print | sort)
 (("${#APK_FILES[@]}" > 0)) || fail "O processo terminou sem produzir APK."
 for apk in "${APK_FILES[@]}"; do
