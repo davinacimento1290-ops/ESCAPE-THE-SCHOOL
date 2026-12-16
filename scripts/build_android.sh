@@ -66,7 +66,7 @@ cd "$ROOT"
   -pp "$ROOT" \
   -abp "$BUILD_DIR" \
   -ll INFO \
-  --config profile \
+  -cfg profile \
   --asset-mode PAK \
   --build-assets \
   --skip-build-tools
