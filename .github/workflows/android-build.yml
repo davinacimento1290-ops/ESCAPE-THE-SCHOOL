@@ -1,14 +1,9 @@
 name: O3DE Android build
 
 on:
+  # Android export is intentionally manual: it provisions a large O3DE + Android
+  # toolchain and consumes the dedicated Sengi runner allocation.
   workflow_dispatch:
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/android-build.yml'
-      - 'scripts/bootstrap_sengi_android.sh'
-      - 'scripts/build_android.sh'
-      - 'scripts/check_android_runner.sh'
 
 permissions:
   contents: read
@@ -26,6 +21,16 @@ jobs:
       ANDROID_ARTIFACT_DIR: ${{ github.workspace }}/artifacts
 
     steps:
+      - name: Report runner capacity before installing the engine
+        shell: bash
+        run: |
+          echo "Runner: $RUNNER_NAME"
+          echo "OS: $(. /etc/os-release && echo "$PRETTY_NAME")"
+          echo "CPU: $(nproc)"
+          awk '/MemTotal:/ {printf "RAM: %.1f GiB\n", $2/1024/1024}' /proc/meminfo
+          df -h "$GITHUB_WORKSPACE"
+          test "$(uname -m)" = "x86_64"
+
       - name: Configure Git SHA-256 before checkout
         shell: bash
         run: |
@@ -47,7 +52,7 @@ jobs:
         shell: bash
         run: bash scripts/bootstrap_sengi_android.sh
 
-      - name: Audit project metadata
+      - name: Audit project metadata and gameplay registration
         run: python3 scripts/validate_o3de_project.py
 
       - name: Verify Android build environment
