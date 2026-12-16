@@ -1,8 +1,17 @@
 name: O3DE Android build
 
 on:
-  # Android export is intentionally manual: it provisions a large O3DE + Android
-  # toolchain and consumes the dedicated Sengi runner allocation.
+  # Build after changes to the Android pipeline or game code; manual runs remain available.
+  push:
+    branches: [main]
+    paths:
+      - "Gem/**"
+      - "Editor/**"
+      - "Levels/**"
+      - "scripts/build_android.sh"
+      - "scripts/check_android_runner.sh"
+      - "scripts/bootstrap_sengi_android.sh"
+      - ".github/workflows/android-build.yml"
   workflow_dispatch:
 
 permissions:
