@@ -65,7 +65,7 @@ def main() -> None:
         "Gem/Source/PlayerAnimationComponent.cpp",
         "Gem/Source/SchoolGameplayModule.cpp",
         "docs/MOBILE_HUD_AND_CHARACTER.md",
-        ".github/workflows/o3de-project-audit.yml",
+        ".github/workflows/o3de-structure-check.yml",
         "Editor/Scripts/CreateCameraCollisionLab.py",
         "Editor/Scripts/CreateSchoolEnvironment.py",
         "Levels/SchoolEnvironment/README.md",
