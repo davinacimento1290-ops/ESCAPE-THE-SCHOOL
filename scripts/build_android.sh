@@ -58,8 +58,12 @@ grep -F "gradle.home = $GRADLE_HOME" "$ROOT/build/android-settings.txt" >/dev/nu
 
 EXPORT_SCRIPT="$ENGINE/scripts/o3de/ExportScripts/export_source_android.py"
 [[ -f "$EXPORT_SCRIPT" ]] || fail "Export script Android não encontrado: $EXPORT_SCRIPT"
+ASSET_PROCESSOR_DIR="$ENGINE/bin/Linux/profile/Default"
+[[ -x "$ASSET_PROCESSOR_DIR/AssetProcessorBatch" ]] || fail "AssetProcessorBatch não encontrado no SDK O3DE: $ASSET_PROCESSOR_DIR"
 rm -rf "$BUILD_DIR" "$ARTIFACT_DIR"
-mkdir -p "$BUILD_DIR" "$ARTIFACT_DIR"
+mkdir -p "$BUILD_DIR" "$ARTIFACT_DIR" "$ROOT/build/tools/bin"
+ln -sfn "$ASSET_PROCESSOR_DIR" "$ROOT/build/tools/bin/profile"
+[[ -x "$ROOT/build/tools/bin/profile/AssetProcessorBatch" ]] || fail "Não foi possível disponibilizar AssetProcessorBatch para a exportação Android."
 cd "$ROOT"
 "$O3DE" export-project \
   -es "$EXPORT_SCRIPT" \
