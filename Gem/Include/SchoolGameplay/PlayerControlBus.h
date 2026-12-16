@@ -6,8 +6,7 @@
 
 namespace SchoolGameplay
 {
-    //! Shared input contract for gameplay components attached to one player entity.
-    //! A touch UI or other input adapter sends values through this bus.
+    //! Input contract shared by the touch HUD and gameplay systems.
     class PlayerControlRequests : public AZ::EBusTraits
     {
     public:
@@ -20,6 +19,8 @@ namespace SchoolGameplay
         virtual void OnLookInput(const AZ::Vector2& delta) { AZ_UNUSED(delta); }
         virtual void OnSprintInput(bool pressed) { AZ_UNUSED(pressed); }
         virtual void OnStealthMoveInput(bool pressed) { AZ_UNUSED(pressed); }
+        virtual void OnInteractInput(bool pressed) { AZ_UNUSED(pressed); }
+        virtual void OnPauseInput() {}
     };
 
     using PlayerControlBus = AZ::EBus<PlayerControlRequests>;
