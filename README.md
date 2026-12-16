@@ -1,32 +1,41 @@
 # ESCAPE THE SCHOOL
 
-Jogo 3D original de terror e sobrevivência escolar para Android, desenvolvido com **Open 3D Engine (O3DE)** e C++.
+Jogo 3D original de exploração e suspense escolar para Android, desenvolvido com **Open 3D Engine (O3DE)** e C++.
 
 - Não é um jogo web e não usa HTML/Canvas/WebView como renderizador.
-- A referência de acabamento visual é apenas uma referência de qualidade mobile 3D; personagens, mapas, identidade e assets serão originais.
-- O backend gráfico Android pretendido é Vulkan, sujeito à validação do pacote final e do dispositivo.
+- Personagens, mapas, identidade e assets serão originais.
+- O backend gráfico Android pretendido é Vulkan, sujeito à validação no dispositivo.
 
 ## Estrutura atual
 
 - `project.json`: manifesto do projeto O3DE.
-- `CMakeLists.txt` e `cmake/EngineFinder.cmake`: entrada de configuração e descoberta da engine.
 - `Gem/`: Gem C++ `SchoolGameplay`.
-- `Gem/Source/PlayerMovementComponent.cpp`: deslocamento inicial relativo à câmera.
-- `Gem/Source/ThirdPersonCameraComponent.cpp`: câmera orbital suavizada.
-- `Gem/Include/SchoolGameplay/PlayerControlBus.h`: contrato de input desacoplado da interface.
-- `docs/PLAYER_CAMERA_IMPLEMENTATION.md`: como os componentes funcionam e o que ainda falta.
+- `PlayerMovementComponent`: movimento de personagem integrado ao PhysX Character Controller.
+- `ThirdPersonCameraComponent`: câmera orbital com consultas de colisão.
+- `TouchControlComponent`: roteamento multitouch para movimento, câmera, corrida, furtividade, interação e pausa.
+- `PlayerAnimationComponent`: driver EMotionFX que envia velocidade e estados de locomoção ao AnimGraph.
+- `docs/MOBILE_HUD_AND_CHARACTER.md`: arquitetura, mapa de controles e requisitos pendentes para HUD visual e personagem rigado.
 - `MASTER_PLAN.md`: fases e estado real do projeto.
 
 ## Linha de base técnica
 
-O projeto está sendo preparado para a linha O3DE 26.05.0. A compatibilidade exata ainda precisa ser confirmada por configuração e compilação com essa versão. A documentação Android atual exige toolchain O3DE/Android, Gradle, CMake 3.30+ e Ninja; o Asset Processor também precisa processar os assets para Android antes da geração do pacote.
+- Engine: O3DE 26.05.0.
+- Plataforma: Android.
+- Linguagem: C++.
+- Física: PhysX Character Controller.
+- Animação: EMotionFX.
+- UI prevista: LyShine.
+- Renderização pretendida: Atom / Vulkan.
 
 ## Estado real
 
-**Em andamento.** O manifesto, CMake e os componentes C++ iniciais foram adicionados. Ainda não existe uma build O3DE confirmada, personagem animado, prefab de jogador, HUD touch, integração de colisão/gravidade com PhysX, APK ou teste em aparelho.
+**Em desenvolvimento.** O driver de animação e o roteamento multitouch foram adicionados ao código. Ainda faltam o modelo humanoide rigado, clipes de animação, Motion Set, AnimGraph autorado e o canvas visual do HUD. Os componentes ainda precisam ser compilados contra O3DE 26.05.0 e validados em runtime.
 
-A movimentação atual altera o transform do personagem; não deve ser considerada um controlador físico final. Veja `docs/PLAYER_CAMERA_IMPLEMENTATION.md`.
+Não há APK confirmado nem teste em dispositivo.
 
-## Validação
+## GitHub Actions
 
-O workflow de auditoria de estrutura verifica os manifestos e a presença dos arquivos principais. Ele **não compila a engine nem gera APK**. O pipeline Android foi preparado, mas ainda depende de um runner dedicado; não há APK gerado.
+- `.github/workflows/o3de-project-audit.yml`: auditoria leve em runner GitHub-hosted para cada push/PR.
+- `.github/workflows/android-build.yml`: exportação Android manual no runner Sengi `sengi-basic-8-ubuntu-2404`. O job exige que esse runner esteja disponível; o workflow não consegue provisionar o serviço Sengi nem liberar créditos.
+
+A auditoria de estrutura não compila O3DE nem gera APK.
