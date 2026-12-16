@@ -6,6 +6,10 @@ on:
     paths:
       - "Gem/**"
       - "Editor/**"
+      - "project.json"
+      - "CMakeLists.txt"
+      - "ESCAPE_THE_SCHOOL_Dependencies.xml"
+      - "scripts/validate_o3de_project.py"
       - "Levels/**"
       - "ShaderLib/**"
       - "AssetBundling/**"
