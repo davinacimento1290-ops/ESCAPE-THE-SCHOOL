@@ -8,6 +8,8 @@ on:
       - "Editor/**"
       - "Levels/**"
       - "ShaderLib/**"
+      - "AssetBundling/**"
+      - "autoexec.cfg"
       - "scripts/build_android.sh"
       - "scripts/check_android_runner.sh"
       - "scripts/bootstrap_sengi_android.sh"
@@ -50,7 +52,7 @@ jobs:
           echo "Runner: $RUNNER_NAME"
           echo "OS: $(. /etc/os-release && echo "$PRETTY_NAME")"
           echo "CPU: $(nproc)"
-          awk '/MemTotal:/ {printf "RAM: %.1f GiB\n", $2/1024/1024}' /proc/meminfo
+          awk '/MemTotal:/ {printf "RAM: %.1f GiB\\n", $2/1024/1024}' /proc/meminfo
           df -h "$GITHUB_WORKSPACE"
           test "$(uname -m)" = "x86_64"
 
