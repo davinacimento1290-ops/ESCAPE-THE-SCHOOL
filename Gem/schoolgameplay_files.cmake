@@ -4,7 +4,9 @@ set(FILES
     Include/SchoolGameplay/PlayerMovementComponent.h
     Include/SchoolGameplay/ThirdPersonCameraComponent.h
     Include/SchoolGameplay/TouchControlComponent.h
+    Include/SchoolGameplay/PlayerAnimationComponent.h
     Source/PlayerMovementComponent.cpp
     Source/ThirdPersonCameraComponent.cpp
     Source/TouchControlComponent.cpp
+    Source/PlayerAnimationComponent.cpp
 )
