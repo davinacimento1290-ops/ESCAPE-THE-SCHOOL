@@ -49,6 +49,7 @@ def main() -> None:
 
     required = [
         "CMakeLists.txt",
+        "ESCAPE_THE_SCHOOL_Dependencies.xml",
         "cmake/EngineFinder.cmake",
         "Gem/CMakeLists.txt",
         "Gem/schoolgameplay_files.cmake",
