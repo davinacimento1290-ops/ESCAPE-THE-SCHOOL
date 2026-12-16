@@ -61,6 +61,8 @@ def main() -> None:
         "Gem/Include/SchoolGameplay/ThirdPersonCameraComponent.h",
         "Gem/Source/PlayerMovementComponent.cpp",
         "Gem/Source/ThirdPersonCameraComponent.cpp",
+        "Gem/Include/SchoolGameplay/PlayerAnimationComponent.h",
+        "Gem/Source/PlayerAnimationComponent.cpp",
         "Gem/Source/SchoolGameplayModule.cpp",
         "Editor/Scripts/CreateCameraCollisionLab.py",
         "Editor/Scripts/CreateSchoolEnvironment.py",
