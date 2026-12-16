@@ -35,7 +35,7 @@ Não há APK confirmado nem teste em dispositivo.
 
 ## GitHub Actions
 
-- `.github/workflows/o3de-project-audit.yml`: auditoria leve em runner GitHub-hosted para cada push/PR.
+- `.github/workflows/o3de-structure-check.yml`: auditoria leve em runner GitHub-hosted para cada push/PR.
 - `.github/workflows/android-build.yml`: exportação Android manual no runner Sengi `sengi-basic-8-ubuntu-2404`. O job exige que esse runner esteja disponível; o workflow não consegue provisionar o serviço Sengi nem liberar créditos.
 
 A auditoria de estrutura não compila O3DE nem gera APK.
