@@ -72,6 +72,7 @@ cd "$ROOT"
   -ll INFO \
   -cfg profile \
   --asset-mode PAK \
+  --seedlist "$ROOT/AssetBundling/SeedLists/Startup.seed" \
   --build-assets \
   --skip-build-tools
 
