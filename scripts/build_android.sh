@@ -10,13 +10,12 @@ BUILD_DIR="${ANDROID_BUILD_PATH:-$ROOT/build/android}"
 ARTIFACT_DIR="${ANDROID_ARTIFACT_DIR:-$ROOT/artifacts}"
 fail() { echo "::error::$*" >&2; exit 1; }
 need() { command -v "$1" >/dev/null 2>&1 || fail "Ferramenta ausente: $1"; }
+
 [[ -n "$ENGINE" && -d "$ENGINE" ]] || fail "Defina O3DE_ENGINE_PATH para O3DE 26.05.0."
 [[ -f "$ENGINE/engine.json" ]] || fail "Raiz da engine inválida: engine.json ausente."
 [[ -x "$ENGINE/scripts/o3de.sh" ]] || fail "scripts/o3de.sh ausente ou sem permissão."
-# Defensive recovery: ensure the engine-managed Python exists before invoking O3DE CLI.
 if [[ ! -x "$ENGINE/python/python.sh" ]]; then
   [[ -f "$ENGINE/python/get_python.sh" ]] || fail "Python gerenciado ausente e get_python.sh não encontrado."
-  echo "Configurando Python gerenciado pelo O3DE..."
   bash "$ENGINE/python/get_python.sh"
 fi
 [[ -x "$ENGINE/python/python.sh" ]] || fail "O bootstrap do Python O3DE terminou sem criar python/python.sh."
@@ -35,14 +34,15 @@ export GRADLE_HOME PATH="$GRADLE_HOME/bin:$PATH"
 [[ "$(gradle --version | awk '/^Gradle / {print $2; exit}')" == "8.10.2" ]] || fail "O Gradle ativo não é 8.10.2."
 cmake --version | head -n 1
 java -version 2>&1 | head -n 1
-gradle --version | grep -m1 '^Gradle ' || true
+gradle --version | grep -m1 '^Gradle '
 ninja --version
 FREE_KB="$(df -Pk "$ROOT" | awk 'NR==2 {print $4}')"
 [[ "$FREE_KB" =~ ^[0-9]+$ ]] || fail "Não foi possível medir o espaço livre."
 (( FREE_KB >= 20 * 1024 * 1024 )) || fail "São necessários pelo menos 20 GiB livres; disponíveis: $((FREE_KB / 1024 / 1024)) GiB."
+
 export ANDROID_HOME="$SDK" ANDROID_SDK_ROOT="$SDK" O3DE_ENGINE_PATH="$ENGINE" O3DE_PROJECT_PATH="$ROOT"
 O3DE="$ENGINE/scripts/o3de.sh"
-sudo -n python3 "$ROOT/scripts/patch_o3de_headless_export.py" "$ENGINE/scripts/o3de/o3de/export_project.py"
+sudo -n python3 "$ROOT/scripts/patch_o3de_headless_export.py" "$ENGINE/scripts/o3de/ExportScripts/export_project.py"
 mkdir -p "$ROOT/build"
 "$O3DE" android-configure --set-value "sdk.root=$SDK" --global
 "$O3DE" android-configure --set-value "platform.sdk.api=$API_LEVEL" --global
@@ -52,18 +52,27 @@ mkdir -p "$ROOT/build"
 "$O3DE" android-configure --validate
 "$O3DE" android-configure --list | tee "$ROOT/build/android-settings.txt"
 grep -F "gradle.home = $GRADLE_HOME" "$ROOT/build/android-settings.txt" >/dev/null || fail "O3DE não confirmou gradle.home=$GRADLE_HOME."
+
 EXPORT_SCRIPT="$ENGINE/scripts/o3de/ExportScripts/export_source_android.py"
 [[ -f "$EXPORT_SCRIPT" ]] || fail "Export script Android não encontrado: $EXPORT_SCRIPT"
 rm -rf "$BUILD_DIR" "$ARTIFACT_DIR"
 mkdir -p "$BUILD_DIR" "$ARTIFACT_DIR"
+
+# O export-project CLI and the Android export script have separate parsers:
+# -pp selects the project for the CLI; --config belongs to the Android script.
+# The previous -cfg token was not a valid Android-script option and made
+# argparse treat 'profile' as an unexpected argument.
+cd "$ROOT"
 "$O3DE" export-project \
   -es "$EXPORT_SCRIPT" \
-  --project-path "$ROOT" \
-  --android-build-path "$BUILD_DIR" \
-  -cfg profile \
+  -pp "$ROOT" \
+  -abp "$BUILD_DIR" \
+  -ll INFO \
+  --config profile \
   --asset-mode PAK \
-  -assets \
-  -sbt
+  --build-assets \
+  --skip-build-tools
+
 mapfile -t APK_FILES < <(find "$BUILD_DIR" -type f -name '*.apk' -not -path '*/intermediates/*' -print | sort)
 (("${#APK_FILES[@]}" > 0)) || fail "O processo terminou sem produzir APK."
 for apk in "${APK_FILES[@]}"; do
