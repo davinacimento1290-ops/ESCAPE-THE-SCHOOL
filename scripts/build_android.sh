@@ -6,6 +6,7 @@ SDK="${ANDROID_SDK_ROOT:-${ANDROID_HOME:-}}"
 NDK_VERSION="${ANDROID_NDK_VERSION:-}"
 API_LEVEL="${ANDROID_API_LEVEL:-35}"
 GRADLE_HOME="${GRADLE_HOME:-}"
+MIN_FREE_GIB="${ANDROID_MIN_FREE_GIB:-8}"
 BUILD_DIR="${ANDROID_BUILD_PATH:-$ROOT/build/android}"
 ARTIFACT_DIR="${ANDROID_ARTIFACT_DIR:-$ROOT/artifacts}"
 fail() { echo "::error::$*" >&2; exit 1; }
@@ -38,7 +39,7 @@ gradle --version | grep -m1 '^Gradle '
 ninja --version
 FREE_KB="$(df -Pk "$ROOT" | awk 'NR==2 {print $4}')"
 [[ "$FREE_KB" =~ ^[0-9]+$ ]] || fail "Não foi possível medir o espaço livre."
-(( FREE_KB >= 20 * 1024 * 1024 )) || fail "São necessários pelo menos 20 GiB livres; disponíveis: $((FREE_KB / 1024 / 1024)) GiB."
+(( FREE_KB >= MIN_FREE_GIB * 1024 * 1024 )) || fail "São necessários pelo menos ${MIN_FREE_GIB} GiB livres; disponíveis: $((FREE_KB / 1024 / 1024)) GiB."
 
 export ANDROID_HOME="$SDK" ANDROID_SDK_ROOT="$SDK" O3DE_ENGINE_PATH="$ENGINE" O3DE_PROJECT_PATH="$ROOT"
 O3DE="$ENGINE/scripts/o3de.sh"
@@ -57,11 +58,6 @@ EXPORT_SCRIPT="$ENGINE/scripts/o3de/ExportScripts/export_source_android.py"
 [[ -f "$EXPORT_SCRIPT" ]] || fail "Export script Android não encontrado: $EXPORT_SCRIPT"
 rm -rf "$BUILD_DIR" "$ARTIFACT_DIR"
 mkdir -p "$BUILD_DIR" "$ARTIFACT_DIR"
-
-# O export-project CLI and the Android export script have separate parsers:
-# -pp selects the project for the CLI; --config belongs to the Android script.
-# The previous -cfg token was not a valid Android-script option and made
-# argparse treat 'profile' as an unexpected argument.
 cd "$ROOT"
 "$O3DE" export-project \
   -es "$EXPORT_SCRIPT" \
