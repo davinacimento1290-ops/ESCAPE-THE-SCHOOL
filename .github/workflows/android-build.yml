@@ -1,7 +1,6 @@
 name: O3DE Android build
 
 on:
-  # Build after changes to the Android pipeline or game code; manual runs remain available.
   push:
     branches: [main]
     paths:
@@ -23,24 +22,34 @@ concurrency:
 
 jobs:
   android:
-    runs-on: sengi-basic-2-ubuntu-2404
+    # Public repository: GitHub-hosted runner, no Sengi dependency.
+    runs-on: ubuntu-24.04
     timeout-minutes: 360
     env:
       ANDROID_BUILD_PATH: ${{ github.workspace }}/build/android
       ANDROID_ARTIFACT_DIR: ${{ github.workspace }}/artifacts
-      ANDROID_MIN_RAM_GIB: "8"
-      ANDROID_MIN_FREE_GIB: "20"
+      ANDROID_MIN_RAM_GIB: "12"
+      ANDROID_MIN_FREE_GIB: "8"
       CMAKE_BUILD_PARALLEL_LEVEL: "2"
       GRADLE_OPTS: "-Xmx3g -XX:MaxMetaspaceSize=768m -Dorg.gradle.workers.max=2"
 
     steps:
-      - name: Report runner capacity before installing the engine
+      - name: Reclaim preinstalled runner disk space
+        shell: bash
+        run: |
+          set -euxo pipefail
+          sudo rm -rf /usr/share/dotnet /usr/local/share/powershell /opt/ghc
+          sudo rm -rf /usr/local/lib/android/sdk
+          sudo apt-get clean
+          df -h /
+
+      - name: Report GitHub runner capacity
         shell: bash
         run: |
           echo "Runner: $RUNNER_NAME"
           echo "OS: $(. /etc/os-release && echo "$PRETTY_NAME")"
           echo "CPU: $(nproc)"
-          awk '/MemTotal:/ {printf "RAM: %.1f GiB\n", $2/1024/1024}' /proc/meminfo
+          awk '/MemTotal:/ {printf "RAM: %.1f GiB\\n", $2/1024/1024}' /proc/meminfo
           df -h "$GITHUB_WORKSPACE"
           test "$(uname -m)" = "x86_64"
 
