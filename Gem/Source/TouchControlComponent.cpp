@@ -20,7 +20,7 @@ namespace SchoolGameplay
         if (auto* serializeContext = azrtti_cast<AZ::SerializeContext*>(context))
         {
             serializeContext->Class<TouchControlComponent, AZ::Component>()
-                ->Version(1)
+                ->Version(2)
                 ->Field("TargetEntity", &TouchControlComponent::m_targetEntity)
                 ->Field("JoystickRadius", &TouchControlComponent::m_joystickRadius)
                 ->Field("LookScale", &TouchControlComponent::m_lookScale);
@@ -44,6 +44,7 @@ namespace SchoolGameplay
             PlayerControlBus::Event(m_targetEntity, &PlayerControlRequests::OnMoveInput, AZ::Vector2::CreateZero());
             PlayerControlBus::Event(m_targetEntity, &PlayerControlRequests::OnSprintInput, false);
             PlayerControlBus::Event(m_targetEntity, &PlayerControlRequests::OnStealthMoveInput, false);
+            PlayerControlBus::Event(m_targetEntity, &PlayerControlRequests::OnInteractInput, false);
         }
 
         m_touches = {};
@@ -102,15 +103,25 @@ namespace SchoolGameplay
             return;
         }
 
-        if (zone == TouchZone::Sprint)
+        switch (zone)
         {
-            PlayerControlBus::Event(
-                m_targetEntity, &PlayerControlRequests::OnSprintInput, pressed);
-        }
-        else if (zone == TouchZone::Stealth)
-        {
-            PlayerControlBus::Event(
-                m_targetEntity, &PlayerControlRequests::OnStealthMoveInput, pressed);
+        case TouchZone::Sprint:
+            PlayerControlBus::Event(m_targetEntity, &PlayerControlRequests::OnSprintInput, pressed);
+            break;
+        case TouchZone::Stealth:
+            PlayerControlBus::Event(m_targetEntity, &PlayerControlRequests::OnStealthMoveInput, pressed);
+            break;
+        case TouchZone::Interact:
+            PlayerControlBus::Event(m_targetEntity, &PlayerControlRequests::OnInteractInput, pressed);
+            break;
+        case TouchZone::Pause:
+            if (pressed)
+            {
+                PlayerControlBus::Event(m_targetEntity, &PlayerControlRequests::OnPauseInput);
+            }
+            break;
+        default:
+            break;
         }
     }
 
@@ -144,10 +155,17 @@ namespace SchoolGameplay
             state.m_origin = position;
             state.m_last = position;
 
-            if (position.GetX() <= 0.48f)
+            // Reserve the top-right corner for pause before assigning camera look.
+            if (position.GetX() >= 0.90f && position.GetY() <= 0.16f)
             {
-                state.m_zone = TouchZone::Movement;
-                PublishMovement(state, position);
+                state.m_zone = TouchZone::Pause;
+                PublishButton(state.m_zone, true);
+            }
+            else if (position.GetX() >= 0.66f && position.GetX() < 0.84f &&
+                position.GetY() >= 0.72f)
+            {
+                state.m_zone = TouchZone::Interact;
+                PublishButton(state.m_zone, true);
             }
             else if (position.GetX() >= 0.84f && position.GetY() >= 0.72f)
             {
@@ -159,6 +177,11 @@ namespace SchoolGameplay
             {
                 state.m_zone = TouchZone::Stealth;
                 PublishButton(state.m_zone, true);
+            }
+            else if (position.GetX() <= 0.48f)
+            {
+                state.m_zone = TouchZone::Movement;
+                PublishMovement(state, position);
             }
             else
             {
@@ -179,7 +202,9 @@ namespace SchoolGameplay
                 PlayerControlBus::Event(
                     m_targetEntity, &PlayerControlRequests::OnMoveInput, AZ::Vector2::CreateZero());
             }
-            else if (state.m_zone == TouchZone::Sprint || state.m_zone == TouchZone::Stealth)
+            else if (state.m_zone == TouchZone::Sprint ||
+                state.m_zone == TouchZone::Stealth ||
+                state.m_zone == TouchZone::Interact)
             {
                 PublishButton(state.m_zone, false);
             }
