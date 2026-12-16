@@ -9,8 +9,8 @@ ENGINE="${O3DE_ENGINE_PATH:-}"
 SDK="${ANDROID_SDK_ROOT:-${ANDROID_HOME:-}}"
 NDK_VERSION="${ANDROID_NDK_VERSION:-}"
 API_LEVEL="${ANDROID_API_LEVEL:-35}"
-MIN_FREE_GIB="${ANDROID_MIN_FREE_GIB:-40}"
-MIN_RAM_GIB="${ANDROID_MIN_RAM_GIB:-16}"
+MIN_FREE_GIB="${ANDROID_MIN_FREE_GIB:-20}"
+MIN_RAM_GIB="${ANDROID_MIN_RAM_GIB:-8}"
 
 [[ "$(uname -s)" == "Linux" ]] || fail "O runner precisa ser Linux."
 [[ "$(uname -m)" == "x86_64" ]] || fail "O runner precisa ser Linux x86_64."
@@ -47,11 +47,12 @@ GRADLE_MINOR="${GRADLE_REST%%.*}"
 
 RAM_KIB="$(awk '/MemTotal:/ {print $2}' /proc/meminfo)"
 RAM_GIB=$((RAM_KIB / 1024 / 1024))
-(( RAM_GIB >= MIN_RAM_GIB )) || fail "RAM insuficiente: ${RAM_GIB} GiB; mínimo configurado: ${MIN_RAM_GIB} GiB."
+if (( RAM_GIB < MIN_RAM_GIB )); then fail "RAM insuficiente: ${RAM_GIB} GiB; mínimo para o perfil Basic 2: ${MIN_RAM_GIB} GiB."; fi
+if (( RAM_GIB < 12 )); then warn "Runner com ${RAM_GIB} GiB de RAM: compilação limitada a baixa paralelização; pode haver pressão de memória." ; fi
 
 FREE_KIB="$(df -Pk "${GITHUB_WORKSPACE:-$PWD}" | awk 'NR==2 {print $4}')"
 FREE_GIB=$((FREE_KIB / 1024 / 1024))
-(( FREE_GIB >= MIN_FREE_GIB )) || fail "Disco livre insuficiente: ${FREE_GIB} GiB; mínimo configurado: ${MIN_FREE_GIB} GiB."
+(( FREE_GIB >= MIN_FREE_GIB )) || fail "Disco livre insuficiente: ${FREE_GIB} GiB; mínimo configurado para o perfil Basic 2: ${MIN_FREE_GIB} GiB."
 
 # --skip-build-tools exige que os binários host do O3DE já existam na distribuição.
 APB="$(find "$ENGINE" -type f \( -name AssetProcessorBatch -o -name AssetProcessorBatch.exe \) -print -quit)"
