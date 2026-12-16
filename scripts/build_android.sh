@@ -53,15 +53,21 @@ echo "=== Registering O3DE engine and project ==="
 EXPORT_CLI="$ENGINE/scripts/o3de/o3de/export_project.py"
 [[ -f "$EXPORT_CLI" ]] || fail "O3DE export CLI não encontrado: $EXPORT_CLI"
 sudo -n python3 "$ROOT/scripts/patch_o3de_headless_export.py" "$EXPORT_CLI"
-mkdir -p "$ROOT/build"
-"$O3DE" android-configure --set-value "sdk.root=$SDK" --global
-"$O3DE" android-configure --set-value "platform.sdk.api=$API_LEVEL" --global
-"$O3DE" android-configure --set-value "ndk.version=$NDK_VERSION" --global
-"$O3DE" android-configure --set-value "android.gradle.plugin=8.1.0" --global
-"$O3DE" android-configure --set-value "gradle.home=$GRADLE_HOME" --global
-"$O3DE" android-configure --validate
-"$O3DE" android-configure --list | tee "$ROOT/build/android-settings.txt"
+mkdir -p "$ROOT/build" "$ROOT/Platform/Android"
+
+# Keep Android settings project-scoped. O3DE 26.05 expects the project's
+# Platform/Android/android_project.json; --global writes only user-wide
+# settings and leaves that project file absent, so export cannot generate Gradle.
+echo "=== Configuring Android settings for this project ==="
+"$O3DE" android-configure -p "$ROOT" --set-value "sdk.root=$SDK"
+"$O3DE" android-configure -p "$ROOT" --set-value "platform.sdk.api=$API_LEVEL"
+"$O3DE" android-configure -p "$ROOT" --set-value "ndk.version=$NDK_VERSION"
+"$O3DE" android-configure -p "$ROOT" --set-value "android.gradle.plugin=8.1.0"
+"$O3DE" android-configure -p "$ROOT" --set-value "gradle.home=$GRADLE_HOME"
+"$O3DE" android-configure -p "$ROOT" --validate
+"$O3DE" android-configure -p "$ROOT" --list | tee "$ROOT/build/android-settings.txt"
 grep -F "gradle.home = $GRADLE_HOME" "$ROOT/build/android-settings.txt" >/dev/null || fail "O3DE não confirmou gradle.home=$GRADLE_HOME."
+[[ -s "$ROOT/Platform/Android/android_project.json" ]] || fail "O3DE não criou Platform/Android/android_project.json para este projeto."
 
 EXPORT_SCRIPT="$ENGINE/scripts/o3de/ExportScripts/export_source_android.py"
 [[ -f "$EXPORT_SCRIPT" ]] || fail "Export script Android não encontrado: $EXPORT_SCRIPT"
