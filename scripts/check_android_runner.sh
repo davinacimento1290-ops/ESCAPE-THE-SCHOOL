@@ -29,7 +29,7 @@ need python3
 need git
 need sdkmanager
 
-JAVA_MAJOR="$(java -version 2>&1 | sed -n '1s/.*version "\\([0-9]*\\).*/\\1/p')"
+JAVA_MAJOR="$(java -version 2>&1 | sed -n '1s/.*version "\([0-9]*\).*/\1/p')"
 [[ "$JAVA_MAJOR" =~ ^[0-9]+$ ]] || fail "Não foi possível identificar a versão do Java."
 (( JAVA_MAJOR >= 17 )) || fail "JDK 17 ou superior é necessário; encontrado Java $JAVA_MAJOR."
 
@@ -54,7 +54,7 @@ FREE_KIB="$(df -Pk "${GITHUB_WORKSPACE:-$PWD}" | awk 'NR==2 {print $4}')"
 FREE_GIB=$((FREE_KIB / 1024 / 1024))
 (( FREE_GIB >= MIN_FREE_GIB )) || fail "Disco livre insuficiente: ${FREE_GIB} GiB; mínimo configurado: ${MIN_FREE_GIB} GiB."
 
-APB="$(find "$ENGINE" -type f \\( -name AssetProcessorBatch -o -name AssetProcessorBatch.exe \\) -print -quit)"
+APB="$(find "$ENGINE" -type f \( -name AssetProcessorBatch -o -name AssetProcessorBatch.exe \) -print -quit)"
 [[ -n "$APB" ]] || fail "AssetProcessorBatch não encontrado na distribuição O3DE. Instale o pacote SDK completo ou ajuste o pipeline antes de compilar."
 
 echo "Runner Android pré-verificado."
