@@ -28,6 +28,10 @@ jobs:
     env:
       ANDROID_BUILD_PATH: ${{ github.workspace }}/build/android
       ANDROID_ARTIFACT_DIR: ${{ github.workspace }}/artifacts
+      ANDROID_MIN_RAM_GIB: "8"
+      ANDROID_MIN_FREE_GIB: "20"
+      CMAKE_BUILD_PARALLEL_LEVEL: "2"
+      GRADLE_OPTS: "-Xmx3g -XX:MaxMetaspaceSize=768m -Dorg.gradle.workers.max=2"
 
     steps:
       - name: Report runner capacity before installing the engine
