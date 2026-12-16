@@ -12,9 +12,10 @@
 
 namespace SchoolGameplay
 {
-    //! Routes Android multi-touch channels into the player control bus.
-    //! Left-side drag = virtual movement stick; right-side drag = camera look.
-    //! Two reserved lower-right touch zones provide sprint and stealth holds.
+    //! Routes simultaneous Android touches into gameplay input.
+    //! Left half: movement. Right half: camera. Lower-right buttons: sprint,
+    //! stealth and interact. Upper-right corner: pause.
+    //! Visual controls are authored in the mobile HUD canvas.
     class TouchControlComponent final
         : public AZ::Component
         , private AzFramework::InputChannelEventListener
@@ -35,7 +36,9 @@ namespace SchoolGameplay
             Movement,
             Camera,
             Sprint,
-            Stealth
+            Stealth,
+            Interact,
+            Pause
         };
 
         struct TouchState
