@@ -64,6 +64,8 @@ def main() -> None:
         "Gem/Include/SchoolGameplay/PlayerAnimationComponent.h",
         "Gem/Source/PlayerAnimationComponent.cpp",
         "Gem/Source/SchoolGameplayModule.cpp",
+        "docs/MOBILE_HUD_AND_CHARACTER.md",
+        ".github/workflows/o3de-project-audit.yml",
         "Editor/Scripts/CreateCameraCollisionLab.py",
         "Editor/Scripts/CreateSchoolEnvironment.py",
         "Levels/SchoolEnvironment/README.md",
@@ -84,6 +86,30 @@ def main() -> None:
         content = (ROOT / list_file).read_text(encoding="utf-8")
         if "${" in content:
             fail(f"unexpanded template token in {list_file}")
+
+    # Guard against a component file being present but not wired into the build/module.
+    animation_header = (ROOT / "Gem/Include/SchoolGameplay/PlayerAnimationComponent.h").read_text(encoding="utf-8")
+    animation_source = (ROOT / "Gem/Source/PlayerAnimationComponent.cpp").read_text(encoding="utf-8")
+    gem_cmake = (ROOT / "Gem/CMakeLists.txt").read_text(encoding="utf-8")
+    gem_sources = (ROOT / "Gem/schoolgameplay_files.cmake").read_text(encoding="utf-8")
+    module_source = (ROOT / "Gem/Source/SchoolGameplayModule.cpp").read_text(encoding="utf-8")
+    touch_source = (ROOT / "Gem/Source/TouchControlComponent.cpp").read_text(encoding="utf-8")
+    control_bus = (ROOT / "Gem/Include/SchoolGameplay/PlayerControlBus.h").read_text(encoding="utf-8")
+
+    for token, source, label in (
+        ("PlayerAnimationComponent", animation_header, "animation header"),
+        ("SetNamedParameterFloat", animation_source, "animation driver"),
+        ("SetNamedParameterBool", animation_source, "animation driver"),
+        ("Gem::EMotionFX.Static", gem_cmake, "Gem CMake dependency"),
+        ("Source/PlayerAnimationComponent.cpp", gem_sources, "Gem source registration"),
+        ("PlayerAnimationComponent::CreateDescriptor()", module_source, "Gem module registration"),
+        ("TouchZone::Interact", touch_source, "touch interaction zone"),
+        ("TouchZone::Pause", touch_source, "touch pause zone"),
+        ("OnInteractInput", control_bus, "player control bus"),
+        ("OnPauseInput", control_bus, "player control bus"),
+    ):
+        if token not in source:
+            fail(f"missing {label} registration or behavior: {token}")
 
     editor_script = ROOT / "Editor/Scripts/CreateSchoolEnvironment.py"
     try:
