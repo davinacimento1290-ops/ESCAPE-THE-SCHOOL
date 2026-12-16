@@ -48,7 +48,7 @@ O3DE="$ENGINE/scripts/o3de.sh"
 # checkout on every run before export-project resolves the project by name.
 echo "=== Registering O3DE engine and project ==="
 "$O3DE" register --this-engine
-"$O3DE" register --project-path "$ROOT" --engine-path "$ENGINE"
+"$O3DE" register --project-path "$ROOT"
 
 EXPORT_CLI="$ENGINE/scripts/o3de/o3de/export_project.py"
 [[ -f "$EXPORT_CLI" ]] || fail "O3DE export CLI não encontrado: $EXPORT_CLI"
