@@ -93,7 +93,7 @@ Jogo 3D original de exploração, suspense e sobrevivência escolar para Android
 
 ## GitHub Actions
 
-- `.github/workflows/o3de-project-audit.yml`: runner GitHub-hosted leve para validar estrutura, scripts e registros de fontes em push/PR.
+- `.github/workflows/o3de-structure-check.yml`: runner GitHub-hosted leve para validar estrutura, scripts e registros de fontes em push/PR.
 - `.github/workflows/android-build.yml`: export Android manual no runner Sengi. O job Android não será automaticamente enfileirado em cada commit. Se o runner Sengi estiver indisponível ou sem créditos, o job manual ainda poderá ficar aguardando; o workflow não consegue iniciar um runner Sengi nem provisionar créditos.
 - Auditoria estática não é build. Build concluído não é teste em dispositivo.
 
