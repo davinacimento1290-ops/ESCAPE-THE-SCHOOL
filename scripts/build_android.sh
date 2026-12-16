@@ -43,6 +43,13 @@ FREE_KB="$(df -Pk "$ROOT" | awk 'NR==2 {print $4}')"
 
 export ANDROID_HOME="$SDK" ANDROID_SDK_ROOT="$SDK" O3DE_ENGINE_PATH="$ENGINE" O3DE_PROJECT_PATH="$ROOT"
 O3DE="$ENGINE/scripts/o3de.sh"
+
+# GitHub-hosted runners are ephemeral: register the installed engine and this
+# checkout on every run before export-project resolves the project by name.
+echo "=== Registering O3DE engine and project ==="
+"$O3DE" register --this-engine
+"$O3DE" register --project-path "$ROOT" --engine-path "$ENGINE"
+
 EXPORT_CLI="$ENGINE/scripts/o3de/o3de/export_project.py"
 [[ -f "$EXPORT_CLI" ]] || fail "O3DE export CLI não encontrado: $EXPORT_CLI"
 sudo -n python3 "$ROOT/scripts/patch_o3de_headless_export.py" "$EXPORT_CLI"
