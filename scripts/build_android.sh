@@ -43,7 +43,9 @@ FREE_KB="$(df -Pk "$ROOT" | awk 'NR==2 {print $4}')"
 
 export ANDROID_HOME="$SDK" ANDROID_SDK_ROOT="$SDK" O3DE_ENGINE_PATH="$ENGINE" O3DE_PROJECT_PATH="$ROOT"
 O3DE="$ENGINE/scripts/o3de.sh"
-sudo -n python3 "$ROOT/scripts/patch_o3de_headless_export.py" "$ENGINE/scripts/o3de/ExportScripts/export_project.py"
+EXPORT_CLI="$ENGINE/scripts/o3de/o3de/export_project.py"
+[[ -f "$EXPORT_CLI" ]] || fail "O3DE export CLI não encontrado: $EXPORT_CLI"
+sudo -n python3 "$ROOT/scripts/patch_o3de_headless_export.py" "$EXPORT_CLI"
 mkdir -p "$ROOT/build"
 "$O3DE" android-configure --set-value "sdk.root=$SDK" --global
 "$O3DE" android-configure --set-value "platform.sdk.api=$API_LEVEL" --global
