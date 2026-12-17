@@ -67,7 +67,7 @@ echo "=== Configuring Android settings for this project ==="
 "$O3DE" android-configure -p "$ROOT" --validate
 "$O3DE" android-configure -p "$ROOT" --list | tee "$ROOT/build/android-settings.txt"
 grep -F "gradle.home = $GRADLE_HOME" "$ROOT/build/android-settings.txt" >/dev/null || fail "O3DE não confirmou gradle.home=$GRADLE_HOME."
-[[ -s "$ROOT/Platform/Android/android_project.json" ]] || fail "O3DE não criou Platform/Android/android_project.json para este projeto."
+# android-configure valida e persiste as configurações do projeto. A geração\n# do projeto Gradle Android acontece durante export-project, portanto não\n# exigir android_project.json nesta etapa de configuração.
 
 EXPORT_SCRIPT="$ENGINE/scripts/o3de/ExportScripts/export_source_android.py"
 [[ -f "$EXPORT_SCRIPT" ]] || fail "Export script Android não encontrado: $EXPORT_SCRIPT"
